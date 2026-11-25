@@ -12,14 +12,12 @@ namespace ThisWork
 open Set Filter Asymptotics
 open scoped Topology
 
-theorem branch_combination_stronglyRecessive {r : ℕ} (hr : 3 ≤ r)
+theorem branch_combination_separationBound {r : ℕ} (hr : 3 ≤ r)
     {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (b : ℕ) (a : Fin r → ℂ) (ha : a ≠ 0)
     (hsupport : ∀ i, branchLabel r i = 0 → a i = 0) :
-    (∀ᶠ n : ℕ in atTop, (∑ i, a i • branchIntegral r b A z (branchLabel r i) n) ≠ 0) ∧
-      ∀ N : ℕ, Tendsto (fun n : ℕ => (n : ℝ) ^ N *
-        (‖branchIntegral r b A z 0 n‖ /
-          ‖∑ i, a i • branchIntegral r b A z (branchLabel r i) n‖)) atTop (𝓝 0) := by
+    HasSeparationBound r (separationRate r A z) (branchIntegral r b A z 0)
+      (fun n => ∑ i, a i • branchIntegral r b A z (branchLabel r i) n) := by
   classical
   cases r with
   | zero => omega
@@ -35,7 +33,7 @@ theorem branch_combination_stronglyRecessive {r : ℕ} (hr : 3 ≤ r)
           refine Fin.cases ?_ (fun j => ?_) i
           · exact ha0
           · exact congrFun hz j
-        have hs := offCut_stronglyRecessive hr (Nat.le_succ s) hA hz b
+        have hs := offCut_separationBound hr (Nat.le_succ s) hA hz b
           (fun i : Fin s => branchLabel (s + 1) i.succ)
           (fun i : Fin s => branchAngle (s + 1) i.succ) hθ
           (fun i => branchAngle_relation (by omega) i.succ)
@@ -76,13 +74,29 @@ theorem branch_combination_stronglyRecessive {r : ℕ} (hr : 3 ≤ r)
           convert h using 1
           funext n
           rw [Fin.sum_univ_succ]
-        refine ⟨hcomb.choose_spec.2.mono (fun _ hn => norm_pos_iff.mp hn.1), fun N => ?_⟩
-        exact (recessive_hasLogNormGrowth hr hA hz b).superpolynomial_separation (by omega) hcomb
-          (by linarith : -(s + 1 : ℕ) * saddleScale (s + 1) A z <
-            (s + 1 : ℕ) * saddleScale (s + 1) A z) N
-    · exact offCut_stronglyRecessive hr le_rfl hA hz b (branchLabel (s + 1)) (branchAngle (s + 1))
+        have hbound := quantitative_separation_of_coefficient_bound
+          (w := fun n => ∑ i, a i • branchIntegral (s + 1) b A z (branchLabel (s + 1) i) n) hr
+          (recessive_hasLogNormGrowth hr hA hz b) hcomb
+          (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 1) 0
+          (Eventually.of_forall (fun _ => by simp))
+        apply hbound.weaken
+        dsimp only [separationRate]
+        nlinarith [Real.neg_one_le_cos (2 * Real.pi / (s + 1 : ℕ))]
+
+    · exact offCut_separationBound hr le_rfl hA hz b (branchLabel (s + 1)) (branchAngle (s + 1))
         (fun i => branchAngle_mem_principal (by omega) i (Or.inl (by omega)))
         (fun i => branchAngle_relation (by omega) i) (branchAngle_injective (by omega)) a ha
         (fun i hi he => hi (hsupport i he))
+
+theorem branch_combination_stronglyRecessive {r : ℕ} (hr : 3 ≤ r)
+    {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
+    (b : ℕ) (a : Fin r → ℂ) (ha : a ≠ 0)
+    (hsupport : ∀ i, branchLabel r i = 0 → a i = 0) :
+    (∀ᶠ n : ℕ in atTop, (∑ i, a i • branchIntegral r b A z (branchLabel r i) n) ≠ 0) ∧
+      ∀ N : ℕ, Tendsto (fun n : ℕ => (n : ℝ) ^ N *
+        (‖branchIntegral r b A z 0 n‖ /
+          ‖∑ i, a i • branchIntegral r b A z (branchLabel r i) n‖)) atTop (𝓝 0) := by
+  exact (branch_combination_separationBound hr hA hz b a ha hsupport).stronglyRecessive
+    (by omega) (separationRate_pos hr hA hz)
 
 end ThisWork

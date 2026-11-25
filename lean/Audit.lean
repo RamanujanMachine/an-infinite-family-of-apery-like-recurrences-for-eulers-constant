@@ -3,6 +3,9 @@ import ThisWork
 import Lean.Util.CollectAxioms
 
 #print axioms Neuschel.neuschel_theorem_3_1_published
+#print axioms ThisWork.asymptotic_extraction
+#print axioms ThisWork.TStar.asymptotic_extraction
+#print axioms ThisWork.branch_combination_separationBound
 #print axioms ThisWork.equalSlope_mellinBarnes_asymptotics
 #print axioms ThisWork.TStar.mellinBarnes_asymptotics
 #print axioms ThisWork.OffCutLocalData.normalized_originalMoment_tendsto
@@ -24,6 +27,11 @@ run_elab do
   let env ← getEnv
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let required := #[``Neuschel.neuschel_theorem_3_1_published,
+    ``ThisWork.asymptotic_extraction, ``ThisWork.TStar.asymptotic_extraction,
+    ``ThisWork.paperIntegral_apply, ``ThisWork.paperRho_eq_exp,
+    ``ThisWork.paperBranchKernel_eq_kernel, ``ThisWork.branchLabel_paperIndex,
+    ``ThisWork.paperNonrecessive_separationBound,
+    ``ThisWork.branch_combination_separationBound, ``ThisWork.separationRate_pos,
     ``ThisWork.equalSlope_mellinBarnes_asymptotics,
     ``ThisWork.TStar.mellinBarnes_asymptotics,
     ``ThisWork.branch_normEstimate, ``ThisWork.branch_linearIndependent,

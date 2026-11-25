@@ -57,9 +57,5 @@ theorem differentiableAt_reflectedKernel_of_re_lt_one {r : ℕ} {A : Fin (r - 1)
       (fun t : ℂ => Complex.exp ((Real.log z : ℂ) * ((b : ℂ) * n - t))) x := by fun_prop
   exact (((hd0.inv (Complex.Gamma_ne_zero_of_re_pos h0)).pow r).fun_mul hp).fun_mul he
 
-theorem differentiableAt_reflectedKernel {r : ℕ} {A : Fin (r - 1) → ℝ}
-    (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (n : ℕ) {x : ℂ} (hx : x.re < 0) :
-    DifferentiableAt ℂ (reflectedKernel r b A z n) x :=
-  differentiableAt_reflectedKernel_of_re_lt_one hA b z n (hx.trans zero_lt_one)
 
 end ThisWork

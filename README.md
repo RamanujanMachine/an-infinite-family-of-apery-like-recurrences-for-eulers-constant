@@ -45,7 +45,7 @@ The lean formalization was generated using GPT-6.1-Sol which prompted to generat
 
 | Result | Entry point | Final theorem |
 | --- | --- | --- |
-| Equal-slope Mellin–Barnes asymptotics | [ThisWork.lean](lean/ThisWork.lean) | [`ThisWork.equalSlope_mellinBarnes_asymptotics`](lean/ThisWork/MellinBarnesAsymptotics.lean) |
+| Asymptotic Extraction | [ThisWork.lean](lean/ThisWork.lean) | [`ThisWork.asymptotic_extraction`](lean/ThisWork/AsymptoticExtraction.lean) |
 | Rank-three specialization | [RankThree.lean](lean/ThisWork/RankThree.lean) | [`ThisWork.lemma8`](lean/ThisWork/RankThree.lean) |
 | Neuschel, Theorem 3.1 | [Neuschel.lean](lean/Neuschel.lean) | [`Neuschel.neuschel_theorem_3_1_published`](lean/Neuschel/PublishedTheorem.lean) |
 
@@ -75,6 +75,22 @@ of the positive-real-saddle branch against every nontrivial fixed combination
 of the other branches. Even ranks include the saddle on the negative real
 axis, handled by reflection and a finite Fourier identity.
 
+The paper-facing definitions in [PaperBranches.lean](lean/ThisWork/PaperBranches.lean)
+use the paper's exact Fourier labels: Lean index `k` represents `j = k + 1`,
+with `ĵ = j` for `j ≤ r/2` and `ĵ = j − r` otherwise. Thus `I_r` is the
+zero-label, positive-real-saddle branch. `paperKernel`, `paperBranchKernel`,
+and `paperIntegral` use the upper coordinates `aᵢ` directly, with gaps `b − aᵢ`.
+The integrals use the fixed Hankel representative from the contour-deformation
+proofs, with moments `(1, bn−x, …, (bn−x)^(r−1))`.
+
+[`ThisWork.asymptotic_extraction`](lean/ThisWork/AsymptoticExtraction.lean)
+combines independence and the growth estimates with an explicit bound for every
+fixed nonzero complex combination `S = ∑_{j<r} λⱼ Iⱼ`:
+`‖I_r(n)‖ / ‖S(n)‖ ≤ exp(−Δ n^(1−1/r) + C_λ n^(1−2/r))` eventually,
+where `Δ = r c (1 − cos(2π/r)) > 0`. It also proves that `S(n)` is eventually
+nonzero. The original superpolynomial recessiveness statements follow from
+this stronger bound.
+
 The rank-three results are compatibility corollaries in `RankThree.lean`;
 the arbitrary-rank proof is the primary development directly under `ThisWork`.
 
@@ -84,6 +100,8 @@ explicitly assumes membership in `𝒯ᵣ*`: signed integer upper coordinates
 `aᵢ ≤ 0` and equal positive integer lower coordinates `b`.
 It applies the analytic theorem with `Aᵢ = b − aᵢ`, proving growth,
 independence, and strong recessiveness for those integral sequences.
+[`ThisWork.TStar.asymptotic_extraction`](lean/ThisWork/Trajectories.lean)
+gives the paper-indexed version with the explicit exponential separation rate.
 
 With [elan](https://github.com/leanprover/elan) installed, verify the proofs with:
 

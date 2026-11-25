@@ -56,24 +56,5 @@ theorem uniform_log_norm_kernel_positive_anchor {r : ℕ} (hr : 3 ≤ r)
   rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg r : (0 : ℝ) ≤ r)] at hadd
   nlinarith
 
-theorem uniform_gamma_error_and_log_positive_anchor {r : ℕ} (hr : 3 ≤ r)
-    {q : ℝ} (hq : 0 < q) :
-    ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop,
-      |Analytic.gammaNormError ((largeScale r n : ℂ) * (q : ℂ))| +
-        |Real.log ‖(largeScale r n : ℂ) * (q : ℂ)‖| ≤ C * (largeScale r n * smallParameter r n) := by
-  obtain ⟨G, hG, hg⟩ := Analytic.uniform_scaled_gammaNormError_right hq hq
-  refine ⟨(G + 1 + |Real.log q|) * ((r : ℝ) + 1), by positivity, ?_⟩
-  filter_upwards [(largeScale_tendsto (show 1 < r by omega)).eventually hg,
-    (largeScale_tendsto (show 1 < r by omega)).eventually (eventually_ge_atTop (1 : ℝ)),
-    eventually_ge_atTop (1 : ℕ)] with n hnG hR1 hn1
-  have hR := hnG.1
-  have hlog : |Real.log ‖(largeScale r n : ℂ) * (q : ℂ)‖| ≤ Real.log (largeScale r n) + |Real.log q| := by
-    rw [norm_mul, Complex.norm_of_nonneg hR.le, Complex.norm_of_nonneg hq.le,
-      Real.log_mul hR.ne' hq.ne']
-    exact (abs_add_le _ _).trans_eq (by rw [abs_of_nonneg (Real.log_nonneg hR1)])
-  have hgerr := hnG.2 q (by rw [Complex.norm_of_nonneg hq.le]) (by simp)
-  have hbound := mul_le_mul_of_nonneg_left (one_add_log_largeScale_le hr hn1)
-    (show 0 ≤ G + 1 + |Real.log q| by positivity)
-  nlinarith [Real.log_nonneg hR1, mul_nonneg (abs_nonneg (Real.log q)) (Real.log_nonneg hR1)]
 
 end ThisWork

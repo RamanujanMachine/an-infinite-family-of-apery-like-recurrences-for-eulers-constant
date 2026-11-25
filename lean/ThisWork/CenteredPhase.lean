@@ -38,19 +38,6 @@ theorem phase_simple_saddle (q : OnePoint ℕ) :
   Analytic.phase_simple_saddle (mem_ball_self (half_pos S.radius_pos))
     (fun _ ht => S.hasDerivAt_phase ht q) (S.shiftedEquation_zero q) (S.shiftedEquation_simple q)
 
-theorem phase_limit (hslit : ball ζ δ ⊆ Complex.slitPlane) {t : ℂ} (ht : t ∈ ball 0 (δ / 2)) :
-    S.phase t ∞ = limitingPhase r A z j ζ - limitingPhase r A z j (t + ζ) := by
-  have hd : ∀ u ∈ ball 0 (δ / 2),
-      HasDerivAt (fun v => limitingPhase r A z j (v + ζ)) (S.shiftedEquation u ∞) u := by
-    intro u hu
-    have hmem : u + ζ ∈ ball ζ δ := by simpa only [S.saddle_limit] using S.shifted_mem hu ∞
-    simpa only [S.shiftedEquation_limit, Function.comp_def, id_eq, mul_one] using
-      (hasDerivAt_limitingPhase r A z j (hslit hmem)).comp u ((hasDerivAt_id u).add_const ζ)
-  have he := Neuschel.segmentIntegral_eq_primitive_sub (convex_ball 0 (δ / 2)) hd
-    (S.differentiableOn_shiftedEquation ∞).continuousOn
-    (mem_ball_self (half_pos S.radius_pos)) ht
-  simpa only [phase, zero_add, neg_sub] using congrArg Neg.neg he
-
 theorem eventually_kernel_eq_phase (hr : 0 < r) (hA : ∀ i, 0 < A i)
     (hslit : ball ζ δ ⊆ Complex.slitPlane) (b : ℕ) :
     ∀ᶠ k : ℕ in atTop, ∀ t ∈ ball 0 (δ / 2),

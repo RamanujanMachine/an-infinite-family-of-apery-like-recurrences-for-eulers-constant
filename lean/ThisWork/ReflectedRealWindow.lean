@@ -1,6 +1,6 @@
 module
 
-public import ThisWork.ReflectedAnchorNorm
+public import ThisWork.ReflectedKernelNorm
 
 /-! Uniform real-axis Stirling estimates, including points whose scaled
 coordinate approaches zero. Only the unscaled coordinate must exceed two. -/

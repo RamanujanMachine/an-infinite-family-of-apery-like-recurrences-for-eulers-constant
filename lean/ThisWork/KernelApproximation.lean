@@ -87,30 +87,5 @@ theorem limitingPhase_eq_phase {r : ℕ} (hr : 0 < r)
   unfold limitingPhase Phase.phase
   rw [limitingEquation_eq_phase hr hA hz j hj hs]
 
-/-- The local holomorphic phase inherits the quantitative approximation,
-with its normalization at the actual moving saddle retained. -/
-theorem norm_local_phase_error {r : ℕ} {A : Fin (r - 1) → ℝ}
-    {z : ℝ} {j : ℤ} {n : ℕ} {p : ℂ → ℂ} {a auxB s : ℂ} {δ ε : ℝ}
-    (ha : a ∈ Metric.ball auxB δ) (hs : s ∈ Metric.ball auxB δ) (hpa : p a = 0)
-    (hslit : Metric.ball auxB δ ⊆ Complex.slitPlane)
-    (hmap : MapsTo (fun t : ℂ => (largeScale r n : ℂ) * t)
-      (Metric.ball auxB δ) (kernelDomain r A n))
-    (hp : ∀ t ∈ Metric.ball auxB δ, HasDerivAt p (-exactSaddleEquation r A z j n t) t)
-    (herr : ∀ t ∈ Metric.ball auxB δ,
-      ‖exactSaddleEquation r A z j n t - limitingEquation r A z j t‖ ≤ ε) :
-    ‖p s + limitingPhase r A z j s - limitingPhase r A z j a‖ ≤ ‖s - a‖ * ε := by
-  have he : ContinuousOn (exactSaddleEquation r A z j n) (Metric.ball auxB δ) :=
-    ((differentiableOn_exactSaddleEquation r A z j n).mono (fun _ ht => hmap ht)).continuousOn
-  have hl : ContinuousOn (limitingEquation r A z j) (Metric.ball auxB δ) :=
-    (show DifferentiableOn ℂ (limitingEquation r A z j) (Metric.ball auxB δ) from
-      fun t ht => (hasDerivAt_limitingEquation r A z j (hslit ht)).differentiableAt.differentiableWithinAt).continuousOn
-  have h := Analytic.norm_primitive_sub_le_ball ha hs hp
-    (fun t ht => (hasDerivAt_limitingPhase r A z j (hslit ht)).neg)
-    (he.neg.sub hl.neg) (fun t ht => by
-      simpa only [neg_sub_neg, norm_sub_rev] using herr t ht)
-  convert h using 1
-  congr 1
-  simp only [Pi.neg_apply, hpa]
-  ring
 
 end ThisWork

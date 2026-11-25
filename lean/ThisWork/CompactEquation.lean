@@ -1,6 +1,6 @@
 module
 
-public import ThisWork.LocalSaddlePhase
+public import ThisWork.KernelApproximation
 public import ThisWork.CompactFamilyTools
 
 /-! The actual arbitrary-rank saddle equations and their limit as a jointly

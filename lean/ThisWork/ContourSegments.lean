@@ -53,17 +53,6 @@ theorem contour_integral_eq_segment_of_uIcc {A B : ℝ} {c : ℂ} {d : ℝ}
         (fun s _ => hd s) (fun s hs => hmap s (by simpa only [uIcc_of_ge hba] using hs)),
       segmentIntegral_reverse hf (hmap A left_mem_uIcc) (hmap B right_mem_uIcc), neg_neg]
 
-theorem horizontal_integral_eq_segment {f : ℂ → ℂ} {c : ℂ} {d a b y : ℝ}
-    (hf : DifferentiableOn ℂ f (ball c d))
-    (hmap : ∀ u ∈ uIcc a b, (u : ℂ) + (y : ℂ) * Complex.I ∈ ball c d) :
-    (∫ u in a..b, f ((u : ℂ) + (y : ℂ) * Complex.I)) =
-      Neuschel.segmentIntegral f ((a : ℂ) + (y : ℂ) * Complex.I) ((b : ℂ) + (y : ℂ) * Complex.I) := by
-  simpa only [one_mul] using contour_integral_eq_segment_of_uIcc hf
-    (γ := fun u : ℝ => (u : ℂ) + (y : ℂ) * Complex.I) (v := fun _ => 1)
-    (by fun_prop) continuous_const
-    (fun u => by simpa only [id_eq, Complex.ofReal_one] using
-      ((hasDerivAt_id u).ofReal_comp).add_const ((y : ℂ) * Complex.I)) hmap
-
 theorem affine_integral_eq_segment {f : ℂ → ℂ} {c q v : ℂ} {d a b : ℝ}
     (hf : DifferentiableOn ℂ f (ball c d))
     (ha : q + (a : ℂ) * v ∈ ball c d) (hb : q + (b : ℂ) * v ∈ ball c d) :
@@ -74,13 +63,5 @@ theorem affine_integral_eq_segment {f : ℂ → ℂ} {c q v : ℂ} {d a b : ℝ}
       (((hasDerivAt_id u).ofReal_comp).mul_const v).const_add q)
     (fun u hu => affine_line_mem_of_endpoints (convex_ball c d) q v ha hb hu)
 
-theorem vertical_integral_eq_segment {f : ℂ → ℂ} {c : ℂ} {d a b x : ℝ}
-    (hf : DifferentiableOn ℂ f (ball c d))
-    (hmap : ∀ u ∈ uIcc a b, (x : ℂ) + (u : ℂ) * Complex.I ∈ ball c d) :
-    (∫ u in a..b, Complex.I * f ((x : ℂ) + (u : ℂ) * Complex.I)) =
-      Neuschel.segmentIntegral f ((x : ℂ) + (a : ℂ) * Complex.I) ((x : ℂ) + (b : ℂ) * Complex.I) := by
-  exact contour_integral_eq_segment_of_uIcc hf (by fun_prop) continuous_const
-    (fun u => by simpa only [id_eq, Complex.ofReal_one, one_mul] using
-      (((hasDerivAt_id u).ofReal_comp).mul_const Complex.I).const_add (x : ℂ)) hmap
 
 end ThisWork

@@ -1,6 +1,6 @@
 module
 
-public import ThisWork.MellinBarnesAsymptotics
+public import ThisWork.AsymptoticExtraction
 
 /-! The equal-lower-slope trajectory family `𝒯ᵣ*`.
 A trajectory has signed integer upper and lower coordinates. Membership
@@ -44,5 +44,31 @@ theorem TStar.mellinBarnes_asymptotics {r : ℕ} (hr : 3 ≤ r)
     have haR : (t.a i : ℝ) ≤ 0 := by exact_mod_cast ha i
     linarith
   exact ⟨b, hb, hlower, equalSlope_mellinBarnes_asymptotics hr hgap hz b⟩
+
+/-- Asymptotic Extraction for `𝒯ᵣ*`, in exactly the paper's branch ordering. -/
+theorem TStar.asymptotic_extraction {r : ℕ} (hr : 3 ≤ r)
+    {t : Trajectory r} (ht : t ∈ TStar r) {z : ℝ} (hz : 0 < z) :
+    ∃ b : ℕ, 0 < b ∧ (∀ i, t.b i = (b : ℤ)) ∧
+      LinearIndependent ℂ (fun k : Fin r => paperIntegral r b (fun i => (t.a i : ℝ)) z k) ∧
+      (∀ k : Fin r, ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop, ∃ E : ℝ,
+        |E| ≤ C * (n : ℝ) ^ (1 - 2 / (r : ℝ)) ∧
+        ‖paperIntegral r b (fun i => (t.a i : ℝ)) z k n‖ =
+          commonScale r b (fun i => (b : ℝ) - (t.a i : ℝ)) z n *
+            Real.exp (-(r : ℝ) * saddleScale r (fun i => (b : ℝ) - (t.a i : ℝ)) z *
+              (paperRho r k).re * largeScale r n + E)) ∧
+      0 < separationRate r (fun i => (b : ℝ) - (t.a i : ℝ)) z ∧
+      ∀ coeff : Fin (r - 1) → ℂ, coeff ≠ 0 →
+        ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop,
+          paperNonrecessiveCombination r b (fun i => (t.a i : ℝ)) z coeff n ≠ 0 ∧
+          ‖paperIntegral r b (fun i => (t.a i : ℝ)) z (paperRecessiveIndex r (by omega)) n‖ /
+              ‖paperNonrecessiveCombination r b (fun i => (t.a i : ℝ)) z coeff n‖ ≤
+            Real.exp (-separationRate r (fun i => (b : ℝ) - (t.a i : ℝ)) z * largeScale r n +
+              C * (n : ℝ) ^ (1 - 2 / (r : ℝ))) := by
+  obtain ⟨ha, b, hb, hlower⟩ := ht
+  have hgap (i : Fin (r - 1)) : 0 < (b : ℝ) - (t.a i : ℝ) := by
+    have hbR : (0 : ℝ) < b := Nat.cast_pos.mpr hb
+    have haR : (t.a i : ℝ) ≤ 0 := by exact_mod_cast ha i
+    linarith
+  exact ⟨b, hb, hlower, ThisWork.asymptotic_extraction hr b _ hgap hz⟩
 
 end ThisWork

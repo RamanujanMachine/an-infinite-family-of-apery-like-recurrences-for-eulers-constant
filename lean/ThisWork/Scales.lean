@@ -58,14 +58,6 @@ theorem largeScale_div_nat_tendsto {r : ℕ} (hr : 0 < r) :
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
   exact (largeScale_div_nat r hn).symm
 
-theorem largeScale_pow {r : ℕ} (hr : 0 < r) (n : ℕ) :
-    largeScale r n ^ r = (n : ℝ) ^ (r - 1) := by
-  rw [largeScale, ← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n),
-    ← Real.rpow_natCast]
-  congr 1
-  rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hr.ne'), Nat.cast_one]
-  field_simp [Nat.cast_ne_zero.mpr hr.ne']
-
 theorem largeScale_mul_smallParameter_sq (r : ℕ) {n : ℕ} (hn : 0 < n) :
     largeScale r n * smallParameter r n ^ 2 = (n : ℝ) ^ (1 - 3 / (r : ℝ)) := by
   rw [largeScale, smallParameter, ← Real.rpow_natCast,

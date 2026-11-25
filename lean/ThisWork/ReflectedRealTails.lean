@@ -1,6 +1,8 @@
 module
 
-public import ThisWork.ReflectedApproximation
+public import ThisWork.ReflectedSaddleEquation
+public import ThisWork.SaddleEquation
+public import ThisWork.Regions
 public import ThisWork.LogDecayTools
 
 /-! Uniform real-axis tail decay for the positive reflected kernel. -/

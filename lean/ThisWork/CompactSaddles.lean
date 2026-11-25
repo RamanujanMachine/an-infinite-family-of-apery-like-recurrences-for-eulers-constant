@@ -20,7 +20,6 @@ structure CompactSaddleFamily (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) (j :
   firstIndex : ℕ
   saddle : C(OnePoint ℕ, ℂ)
   errorConstant : ℝ
-  errorConstant_nonneg : 0 ≤ errorConstant
   saddle_limit : saddle ∞ = ζ
   saddle_mem : ∀ q, saddle q ∈ ball ζ (δ / 4)
   equation_zero : ∀ q, parameterEquation r A z j firstIndex (saddle q) q = 0
@@ -35,7 +34,7 @@ theorem exists_compactSaddleFamily {r : ℕ} (hr : 3 ≤ r)
     {ζ : ℂ} (hζ : ζ ∈ Complex.slitPlane) (hz : limitingEquation r A z j ζ = 0) :
     ∃ δ > 0, ball ζ δ ⊆ Complex.slitPlane ∧ Nonempty (CompactSaddleFamily r A z j ζ δ) := by
   obtain ⟨δ, hδ, hslit, hcompact⟩ := exists_compact_equation_neighborhood hr hA z j hζ
-  obtain ⟨_, _, _, C, hC, hzeros⟩ := exists_exact_saddle hr hA z j hζ hz
+  obtain ⟨_, _, _, C, _, hzeros⟩ := exists_exact_saddle hr hA z j hζ hz
   have hsmall : ∀ᶠ n : ℕ in atTop, C * smallParameter r n < δ / 4 := by
     have ht : Tendsto (fun n => C * smallParameter r n) atTop (𝓝 0) := by
       simpa only [mul_zero] using (smallParameter_tendsto (show 0 < r by omega)).const_mul C
@@ -61,7 +60,6 @@ theorem exists_compactSaddleFamily {r : ℕ} (hr : 3 ≤ r)
     firstIndex := N
     saddle := S
     errorConstant := C
-    errorConstant_nonneg := hC
     saddle_limit := rfl
     saddle_mem := ?_
     equation_zero := ?_

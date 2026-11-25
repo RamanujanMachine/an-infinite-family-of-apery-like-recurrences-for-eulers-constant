@@ -202,15 +202,6 @@ theorem parabolicPhase_strict_max {a b₀ b : ℝ} (ha : 0 < a) (hne : b ≠ b�
     simpa only [parabolicPhase_neg_neg] using
       parabolicPhase_strict_max_of_nonneg_center ha (show 0 ≤ -b₀ by linarith) he
 
-/-- The actual complex limiting phase has a unique dominant point on the
-parabolic contour, for every positive rank. -/
-theorem phase_parabolic_strict_max {r : ℕ} (hr : 0 < r) {a b₀ b : ℝ}
-    (ha : 0 < a) (hne : b ≠ b₀) :
-    (Phase.phase r (2 * Real.arctan (b₀ / a)) (a ^ 2 + b₀ ^ 2) (parabolicPoint a b)).re <
-      (Phase.phase r (2 * Real.arctan (b₀ / a)) (a ^ 2 + b₀ ^ 2) (parabolicPoint a b₀)).re := by
-  rw [phase_re_parabolicPoint r ha b₀ b, phase_re_parabolicPoint r ha b₀ b₀]
-  exact mul_lt_mul_of_pos_left (parabolicPhase_strict_max ha hne) (Nat.cast_pos.mpr hr)
-
 /-- On a finite arc the strict maximum supplies a uniform positive gap
 outside any fixed neighborhood of its saddle parameter. -/
 theorem exists_parabolicPhase_compact_gap {a d : ℝ} (ha : 0 < a) (hd : 0 < d)

@@ -49,20 +49,6 @@ theorem abs_reflectedKernel_vertical_log_difference_le {r : ℕ} (hr : 0 < r)
   rw [abs_mul, abs_neg, abs_of_nonneg (Nat.cast_nonneg r : (0 : ℝ) ≤ r)] at hadd
   nlinarith [mul_le_mul_of_nonneg_left hlo (Nat.cast_nonneg r : (0 : ℝ) ≤ r)]
 
-theorem reflectedKernel_vertical_log_bound {r : ℕ} (hr : 0 < r)
-    {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (n : ℕ)
-    {x : ℝ} (hx : x ≤ 1 / 2) (h : ℝ) :
-    |Real.log ‖reflectedKernel r b A z n ((x : ℂ) + (h : ℂ) * Complex.I)‖ -
-      Real.log ‖reflectedKernel r b A z n (x : ℂ)‖| ≤
-        (2 * (r : ℝ) - 1) * (|h| ^ 2 + 6 * |h|) := by
-  apply abs_reflectedKernel_vertical_log_difference_le hr hA b z n (by linarith : x < 1)
-  · simpa only [gammaVerticalError, abs_neg] using
-      abs_log_norm_Gamma_vertical_sub_halfplane (b := -h) (by linarith : 1 / 2 ≤ 1 - x)
-  · intro i
-    simpa only [gammaVerticalError, abs_neg] using
-      abs_log_norm_Gamma_vertical_sub_halfplane (b := -h)
-        (by nlinarith [hA i, Nat.cast_nonneg (α := ℝ) n] : 1 / 2 ≤ A i * n - x + 1)
-
 theorem reflectedKernel_vertical_log_bound_far_left {r : ℕ} (hr : 0 < r)
     {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (n : ℕ)
     {x : ℝ} (hx : x ≤ -1) (h : ℝ) :

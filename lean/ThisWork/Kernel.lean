@@ -60,15 +60,6 @@ theorem differentiableAt_kernel {r : ℕ} {A : Fin (r - 1) → ℝ}
       (fun t : ℂ => Complex.exp ((Real.log z : ℂ) * ((b : ℂ) * n - t))) x := by fun_prop
   exact (((hg.pow r).fun_mul hp).fun_mul he).fun_mul hz
 
-theorem referenceContour_mem_kernelDomain {r : ℕ} {A : Fin (r - 1) → ℝ}
-    (hA : ∀ i, 0 < A i) (n : ℕ) {x : ℂ}
-    (hx : x ∈ Analytic.hankelTrace (1 / 2) 1) : x ∈ kernelDomain r A n := by
-  refine ⟨Analytic.hankelTrace_mem_slitPlane (by norm_num) (by norm_num) hx, ?_⟩
-  intro i
-  have hr := Analytic.hankelTrace_re_le hx
-  have hi := hA i
-  nlinarith [Nat.cast_nonneg (α := ℝ) n]
-
 theorem logDeriv_upperProduct_of_re_pos {r : ℕ} {A : Fin (r - 1) → ℝ} {n : ℕ} {x : ℂ}
     (hx : ∀ i, 0 < ((A i : ℂ) * n - x + 1).re) :
     logDeriv (fun t : ℂ => ∏ i, Complex.Gamma ((A i : ℂ) * n - t + 1)) x =

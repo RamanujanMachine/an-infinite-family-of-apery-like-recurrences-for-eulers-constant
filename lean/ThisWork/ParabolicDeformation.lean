@@ -91,23 +91,6 @@ theorem upper_parabolic_integral_eq_segment {a B Y d : ℝ} {δ : ℂ}
   · intro auxB hb
     exact translated_upper_parabola_mem_disk hY hb hheight hδ
 
-theorem eventually_upper_parabolic_kernel_integral_eq_segment {r : ℕ} (hr : 0 < r)
-    {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (j : ℤ)
-    {a B Y d : ℝ} (hd : 0 < d) (hda : d < a ^ 2) (hB : 0 ≤ B) (hY : 0 ≤ Y)
-    (hheight : B ^ 3 + 4 * a ^ 2 * B ≤ 4 * a * Y) :
-    ∀ᶠ n : ℕ in Filter.atTop, ∀ k : ℕ, ∀ δ : ℂ,
-      ‖δ‖ < Real.sqrt (Y ^ 2 + d ^ 2) - Y →
-      (∫ auxB in (0 : ℝ)..B, (2 * Complex.I * ((a : ℂ) + (auxB : ℂ) * Complex.I)) *
-        ((δ + parabolicPoint a auxB) ^ k *
-          kernel r b A z j n ((largeScale r n : ℂ) * (δ + parabolicPoint a auxB)))) =
-        Neuschel.segmentIntegral (fun s => s ^ k * kernel r b A z j n ((largeScale r n : ℂ) * s))
-          (δ + parabolicPoint a 0) (δ + parabolicPoint a B) := by
-  filter_upwards [eventually_differentiableOn_scaled_kernel_ball hr hA b z j
-    (parabolic_disk_subset_slitPlane (Y := Y) hd hda)] with n hn k δ hδ
-  apply upper_parabolic_integral_eq_segment hB hY hheight hδ
-    (f := fun s => s ^ k * kernel r b A z j n ((largeScale r n : ℂ) * s))
-  exact (differentiableOn_id.pow k).mul hn
-
 theorem norm_parabolicPoint_sub_lower_center_le {a B Y auxB : ℝ}
     (hY : 0 ≤ Y) (hb : auxB ∈ Icc (-B) 0)
     (hheight : B ^ 3 + 4 * a ^ 2 * B ≤ 4 * a * Y) :

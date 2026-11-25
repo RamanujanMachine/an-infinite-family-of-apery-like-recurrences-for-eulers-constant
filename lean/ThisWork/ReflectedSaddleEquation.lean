@@ -17,11 +17,6 @@ theorem upper_re_pos_of_re_lt_one {r : ℕ} {A : Fin (r - 1) → ℝ}
     Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero, Complex.one_re]
   nlinarith [hA i, Nat.cast_nonneg (α := ℝ) n]
 
-theorem upper_re_pos_of_re_nonpos {r : ℕ} {A : Fin (r - 1) → ℝ}
-    (hA : ∀ i, 0 < A i) (n : ℕ) {x : ℂ} (hx : x.re ≤ 0) (i : Fin (r - 1)) :
-    0 < ((A i : ℂ) * n - x + 1).re :=
-  upper_re_pos_of_re_lt_one hA n (hx.trans_lt zero_lt_one) i
-
 theorem logDeriv_reflected_lower_of_re_lt_one {r : ℕ} {x : ℂ} (hx : x.re < 1) :
     logDeriv (fun t : ℂ => (Complex.Gamma (1 - t))⁻¹ ^ r) x =
       (r : ℂ) * Complex.digamma (1 - x) := by
@@ -40,11 +35,6 @@ theorem logDeriv_reflected_lower_of_re_lt_one {r : ℕ} {x : ℂ} (hx : x.re < 1
   rw [hfun, logDeriv_fun_zpow hd, he]
   push_cast
   ring
-
-theorem logDeriv_reflected_lower {r : ℕ} {x : ℂ} (hx : x.re < 0) :
-    logDeriv (fun t : ℂ => (Complex.Gamma (1 - t))⁻¹ ^ r) x =
-      (r : ℂ) * Complex.digamma (1 - x) :=
-  logDeriv_reflected_lower_of_re_lt_one (hx.trans zero_lt_one)
 
 theorem logDeriv_reflectedKernel_of_re_lt_one {r : ℕ} {A : Fin (r - 1) → ℝ}
     (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (n : ℕ) {x : ℂ} (hx : x.re < 1) :
@@ -79,13 +69,6 @@ theorem logDeriv_reflectedKernel_of_re_lt_one {r : ℕ} {A : Fin (r - 1) → ℝ
     logDeriv_reflected_lower_of_re_lt_one hx, logDeriv_upperProduct_of_re_pos hu, he]
   ring
 
-theorem logDeriv_reflectedKernel {r : ℕ} {A : Fin (r - 1) → ℝ}
-    (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (n : ℕ) {x : ℂ} (hx : x.re < 0) :
-    logDeriv (reflectedKernel r b A z n) x =
-      (r : ℂ) * Complex.digamma (1 - x) -
-        (∑ i, Complex.digamma ((A i : ℂ) * n - x + 1)) - (Real.log z : ℂ) :=
-  logDeriv_reflectedKernel_of_re_lt_one hA b z n (hx.trans zero_lt_one)
-
 theorem reflectedKernel_ne_zero_of_re_lt_one {r : ℕ} {A : Fin (r - 1) → ℝ}
     (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (n : ℕ) {x : ℂ} (hx : x.re < 1) :
     reflectedKernel r b A z n x ≠ 0 := by
@@ -111,5 +94,12 @@ theorem norm_digamma_add_one_sub_log_le {w : ℂ} (hw : 0 < w.re) :
             _ ≤ _ := norm_add_le _ _
     _ ≤ 1 / w.re + 1 / w.re := add_le_add hd (Analytic.norm_log_add_one_sub_le hw)
     _ = _ := by ring
+
+noncomputable def reflectedEquation (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) (n : ℕ) (s : ℂ) : ℂ :=
+  (r : ℂ) * Complex.digamma (1 - (largeScale r n : ℂ) * s) -
+    (∑ i, Complex.digamma ((A i : ℂ) * n - (largeScale r n : ℂ) * s + 1)) - (Real.log z : ℂ)
+
+noncomputable def reflectedLimitingEquation (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) (s : ℂ) : ℂ :=
+  (r : ℂ) * Complex.log (-s) - (∑ i, (Real.log (A i) : ℂ)) - (Real.log z : ℂ)
 
 end ThisWork

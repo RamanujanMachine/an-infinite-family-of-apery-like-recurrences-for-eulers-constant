@@ -30,18 +30,6 @@ theorem rho_re_gt_neg_one {θ : ℝ} (hθ : θ ∈ Ioo (-Real.pi) Real.pi) :
   · linarith
   · exact h him
 
-theorem rho_re_lt_one {θ : ℝ} (hθ : θ ∈ Ioo (-Real.pi) Real.pi) (hθ0 : θ ≠ 0) :
-    (Phase.rho θ).re < 1 := by
-  have hl := (Complex.re_le_norm (Phase.rho θ)).trans_eq (norm_rho θ)
-  apply lt_of_le_of_ne hl
-  intro he
-  have him : (Phase.rho θ).im = 0 := Complex.abs_re_eq_norm.mp (by rw [he, norm_rho]; norm_num)
-  have hp : Phase.rho θ = 1 := Complex.ext (by simpa using he) (by simpa using him)
-  have hlog := congrArg Complex.im (Phase.log_rho hθ)
-  rw [hp] at hlog
-  apply hθ0
-  simpa using hlog.symm
-
 theorem offCut_hasLogNormGrowth {r : ℕ} (hr : 3 ≤ r)
     {A : Fin (r - 1) → ℝ} {z θ : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (b : ℕ) (j : ℤ) (hθ : θ ∈ Ioo (-Real.pi) Real.pi)

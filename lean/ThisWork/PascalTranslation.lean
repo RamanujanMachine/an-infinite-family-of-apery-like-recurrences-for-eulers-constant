@@ -79,4 +79,26 @@ theorem norm_branchIntegral_change_center_le {r : ℕ} (hr : 0 < r)
   exact (mul_le_mul_of_nonneg_left (norm_translateMoments_le _ _ _)
     (Real.exp_pos _).le).trans_eq (by ring)
 
+
+/-- An exact linear recentering transfers sequence independence. -/
+theorem linearIndependent_recenter {r d : ℕ} (hr : 0 < r)
+    {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i)
+    (b : ℕ) (z : ℝ) (J : Fin d → ℤ)
+    (hzero : LinearIndependent ℂ (fun i => branchIntegral r 0 A z (J i))) :
+    LinearIndependent ℂ (fun i => branchIntegral r b A z (J i)) := by
+  let F : (ℕ → Fin r → ℂ) →ₗ[ℂ] (ℕ → Fin r → ℂ) :=
+    LinearMap.pi (fun n =>
+      Complex.exp ((Real.log z : ℂ) * (-(b : ℂ) * n)) •
+        ((translateMomentsLinear r (-(b : ℂ) * n)).comp (LinearMap.proj n)))
+  have hF (i : Fin d) : F (branchIntegral r b A z (J i)) = branchIntegral r 0 A z (J i) := by
+    funext n
+    have h := branchIntegral_change_center hr hA 0 b z (J i) n
+    change Complex.exp ((Real.log z : ℂ) * (-(b : ℂ) * n)) •
+      translateMoments r (-(b : ℂ) * n) (branchIntegral r b A z (J i) n) = _
+    simpa only [Nat.cast_zero, zero_sub] using h.symm
+  apply LinearIndependent.of_comp F
+  simpa only [Function.comp_def, hF] using
+    hzero
+
+
 end ThisWork

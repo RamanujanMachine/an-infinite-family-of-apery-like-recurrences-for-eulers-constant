@@ -59,9 +59,9 @@ theorem quantitative_separation_of_coefficient_bound
   have hul := (abs_le.mp hnU.2).1
   nlinarith
 
-/-- The nearest nontrivial root of unity controls every off-cut branch. -/
-theorem offCut_rho_re_le_cos {r : ℕ} (hr : 3 ≤ r) {j : ℤ} {θ : ℝ}
-    (hθ : θ ∈ Ioo (-Real.pi) Real.pi)
+/-- The nearest nontrivial root controls all Fourier directions, including `-1`. -/
+theorem rho_re_le_cos_of_fourier_label {r : ℕ} (hr : 3 ≤ r) {j : ℤ} {θ : ℝ}
+    (hθ : θ ∈ Icc (-Real.pi) Real.pi)
     (hj : (r : ℝ) * θ = -2 * Real.pi * j) (hj0 : j ≠ 0) :
     (Phase.rho θ).re ≤ Real.cos (2 * Real.pi / r) := by
   have hrR : (0 : ℝ) < r := Nat.cast_pos.mpr (by omega)
@@ -74,7 +74,7 @@ theorem offCut_rho_re_le_cos {r : ℕ} (hr : 3 ≤ r) {j : ℤ} {θ : ℝ}
     nlinarith [mul_le_mul_of_nonneg_left hjabs (show 0 ≤ 2 * Real.pi by positivity)]
   have hcos := Real.cos_le_cos_of_nonneg_of_le_pi
     (show 0 ≤ 2 * Real.pi / (r : ℝ) by positivity)
-    (show |θ| ≤ Real.pi from (abs_le.mpr ⟨hθ.1.le, hθ.2.le⟩)) hangle
+    (show |θ| ≤ Real.pi from (abs_le.mpr ⟨hθ.1, hθ.2⟩)) hangle
   simpa [Phase.rho, Complex.exp_re, Real.cos_abs] using hcos
 
 /-- The worst-case exponential separation from the nonrecessive subspace. -/

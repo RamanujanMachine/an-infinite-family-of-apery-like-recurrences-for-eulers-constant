@@ -1,6 +1,5 @@
 module
 
-public import ThisWork.BoundaryVectorGrowth
 public import ThisWork.CanonicalBranches
 public import ThisWork.GrowthStability
 public import ThisWork.BranchCenterGrowth
@@ -46,12 +45,5 @@ theorem offCut_hasLogNormGrowth {r : ℕ} (hr : 3 ≤ r)
         largeScale r n * ((r : ℝ) * saddleScale r A z * (Phase.rho θ).re) := by ring
   rw [hid]
   exact hn.2
-
-theorem boundary_hasLogNormGrowth {r : ℕ} (hr : 3 ≤ r)
-    {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
-    (half : ℕ) (hrh : r = 2 * half) :
-    HasLogNormGrowth r (commonScale r 0 A z) ((r : ℝ) * saddleScale r A z)
-      (boundaryIntegral r 0 A z) :=
-  boundary_vector_zeroCenter_growth hr hA hz half hrh
 
 end ThisWork

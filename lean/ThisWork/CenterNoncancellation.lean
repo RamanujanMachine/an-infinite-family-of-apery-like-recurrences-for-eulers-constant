@@ -10,15 +10,17 @@ namespace ThisWork
 open Set Filter
 open scoped Topology
 
-theorem offCut_noncancellation {r d : ℕ} (hr : 3 ≤ r) (hd : d ≤ r)
-    {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
-    (b : ℕ) (J : Fin d → ℤ) (θ : Fin d → ℝ) (hθ : ∀ i, θ i ∈ Ioo (-Real.pi) Real.pi)
-    (hj : ∀ i, (r : ℝ) * θ i = -2 * Real.pi * J i)
-    (hinj : Function.Injective θ) :
+/-- Polynomial recentering transfers any zero-center coefficient bound. -/
+theorem noncancellation_recenter {r d : ℕ} (hr : 3 ≤ r)
+    {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i)
+    (b : ℕ) (J : Fin d → ℤ)
+    (hzero : ∃ K > 0, ∀ᶠ n : ℕ in atTop, ∀ a : Fin d → ℂ, ∀ j : Fin d,
+      ‖a j‖ * ‖branchIntegral r 0 A z (J j) n‖ ≤
+        K * (n : ℝ) ^ (r - 1) * ‖∑ i, a i • branchIntegral r 0 A z (J i) n‖) :
     ∃ K > 0, ∀ᶠ n : ℕ in atTop, ∀ a : Fin d → ℂ, ∀ j : Fin d,
       ‖a j‖ * ‖branchIntegral r b A z (J j) n‖ ≤
         K * (n : ℝ) ^ (3 * (r - 1)) * ‖∑ i, a i • branchIntegral r b A z (J i) n‖ := by
-  obtain ⟨K, hK, hb⟩ := offCut_zeroCenter_noncancellation hr hd hA hz J θ hθ hj hinj
+  obtain ⟨K, hK, hb⟩ := hzero
   refine ⟨K * (1 + (b : ℝ)) ^ (2 * (r - 1)), by positivity, ?_⟩
   filter_upwards [hb, eventually_ge_atTop (1 : ℕ)] with n hn hn1 a j
   let c := Complex.exp ((Real.log z : ℂ) * ((b : ℂ) * n))
@@ -81,5 +83,17 @@ theorem offCut_noncancellation {r d : ℕ} (hr : 3 ≤ r) (hd : d ≤ r)
       simp only [show 3 * (r - 1) = (r - 1) + (r - 1) + (r - 1) by omega,
         show 2 * (r - 1) = (r - 1) * 2 by omega, pow_add, pow_mul, mul_pow]
       ring
+
+
+theorem offCut_noncancellation {r d : ℕ} (hr : 3 ≤ r) (hd : d ≤ r)
+    {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
+    (b : ℕ) (J : Fin d → ℤ) (θ : Fin d → ℝ) (hθ : ∀ i, θ i ∈ Ioo (-Real.pi) Real.pi)
+    (hj : ∀ i, (r : ℝ) * θ i = -2 * Real.pi * J i)
+    (hinj : Function.Injective θ) :
+    ∃ K > 0, ∀ᶠ n : ℕ in atTop, ∀ a : Fin d → ℂ, ∀ j : Fin d,
+      ‖a j‖ * ‖branchIntegral r b A z (J j) n‖ ≤
+        K * (n : ℝ) ^ (3 * (r - 1)) * ‖∑ i, a i • branchIntegral r b A z (J i) n‖ := by
+  exact noncancellation_recenter hr hA b J
+    (offCut_zeroCenter_noncancellation hr hd hA hz J θ hθ hj hinj)
 
 end ThisWork

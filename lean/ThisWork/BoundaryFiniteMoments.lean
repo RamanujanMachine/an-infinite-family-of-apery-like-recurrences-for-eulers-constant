@@ -62,4 +62,28 @@ theorem boundaryFiniteMoment_polynomial_bound {r : ℕ} (hr : 0 < r)
   have hs (n : ℕ) : 0 ≤ commonScale r 0 A z n := (commonScale_pos hA hz 0 n).le
   simpa only [one_mul, boundaryFiniteMoment] using (hlo.sub hs hhi).add hs hv
 
+theorem weighted_boundary_hankel_split {r : ℕ} (hr : 0 < r)
+    {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) (half : ℕ) (hrh : r = 2 * half)
+    (z : ℝ) (n k : ℕ) {L : ℝ} (hL : L < 1) :
+    hankelIntegral (1 / 2) 1 (fun x => (-x) ^ k * boundaryKernel r 0 A z n x) =
+      (∫ u in Iic L, (-((u : ℂ) - Complex.I)) ^ k *
+        boundaryKernel r 0 A z n ((u : ℂ) - Complex.I)) -
+      (∫ u in Iic L, (-((u : ℂ) + Complex.I)) ^ k *
+        boundaryKernel r 0 A z n ((u : ℂ) + Complex.I)) +
+      boundaryFiniteMoment r A z n k L := by
+  have hi (a y : ℝ) (ha : a < 1) (hy : |y| = 1) :
+      IntegrableOn (fun u : ℝ => (-((u : ℂ) + (y : ℂ) * Complex.I)) ^ k *
+        boundaryKernel r 0 A z n ((u : ℂ) + (y : ℂ) * Complex.I)) (Iic a) := by
+    simpa only [Nat.cast_zero, zero_mul, zero_sub] using
+      integrableOn_weighted_boundary_horizontal hr hA half hrh 0 z n k ha hy
+  have hlo := intervalIntegral.integral_Iic_sub_Iic (hi L (-1) hL (by norm_num))
+    (hi (1 / 2) (-1) (by norm_num) (by norm_num))
+  have hhi := intervalIntegral.integral_Iic_sub_Iic (hi L 1 hL (by norm_num))
+    (hi (1 / 2) 1 (by norm_num) (by norm_num))
+  simp only [Complex.ofReal_neg, Complex.ofReal_one, neg_mul, one_mul, ← sub_eq_add_neg] at hlo hhi
+  simp only [hankelIntegral, boundaryFiniteMoment, Complex.ofReal_one, one_mul,
+    Complex.ofReal_div, Complex.ofReal_ofNat]
+  linear_combination hlo - hhi
+
+
 end ThisWork

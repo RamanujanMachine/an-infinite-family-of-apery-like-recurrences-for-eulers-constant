@@ -73,7 +73,25 @@ of unity `ρ`. The common scale is `z^(bn) ∏ Γ(Aᵢ n+1)`.
 It proves independence of all `r` integral sequences and strong recessiveness
 of the positive-real-saddle branch against every nontrivial fixed combination
 of the other branches. Even ranks include the saddle on the negative real
-axis, handled by reflection and a finite Fourier identity.
+axis, handled internally by reflection and a finite Fourier identity.
+
+The common analytic intermediate lemma is
+[`ThisWork.branch_saddle_asymptotics`](lean/ThisWork/SaddleAsymptotics.lean).
+It provides the growth estimate and normalized saddle moments for **all**
+branches, including the negative-real saddle in even rank. Its
+`SaddleAsymptotics.normalized_moments` corollary divides by the actual zeroth
+integral coordinate and gives the limiting column `(1, s, …, s^(r−1))`.
+`zeroth_growth` also extracts the scalar zeroth-coordinate growth rate.
+`normalized_recentered_moments` gives the moment limit for the original moments
+with arbitrary equal lower slope `b`, after the exact moment recentering.
+The main independence and quantitative recessiveness proofs consequently use
+one Vandermonde argument, without an even-rank dominance case.
+
+For the boundary branch, moment concentration follows from the positive
+reflected integral's scalar growth at neighboring parameters `z exp(±t)`.
+This exponential-tilting argument uses the existing fixed contour; no
+mesoscopic displacement is required. The separate boundary vector-growth
+intermediate and its weighted-moment upper-bound path have been removed.
 
 The paper-facing definitions in [PaperBranches.lean](lean/ThisWork/PaperBranches.lean)
 use the paper's exact Fourier labels: Lean index `k` represents `j = k + 1`,

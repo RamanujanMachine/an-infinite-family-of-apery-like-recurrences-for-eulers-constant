@@ -73,7 +73,8 @@ of unity `ρ`. The common scale is `z^(bn) ∏ Γ(Aᵢ n+1)`.
 It proves independence of all `r` integral sequences and strong recessiveness
 of the positive-real-saddle branch against every nontrivial fixed combination
 of the other branches. Even ranks include the saddle on the negative real
-axis, handled internally by reflection and a finite Fourier identity.
+axis, handled by a mesoscopic displacement of the Hankel banks before
+applying the common local saddle expansion.
 
 The common analytic intermediate lemma is
 [`ThisWork.branch_saddle_asymptotics`](lean/ThisWork/SaddleAsymptotics.lean).
@@ -87,11 +88,33 @@ with arbitrary equal lower slope `b`, after the exact moment recentering.
 The main independence and quantitative recessiveness proofs consequently use
 one Vandermonde argument, without an even-rank dominance case.
 
-For the boundary branch, moment concentration follows from the positive
-reflected integral's scalar growth at neighboring parameters `z exp(±t)`.
-This exponential-tilting argument uses the existing fixed contour; no
-mesoscopic displacement is required. The separate boundary vector-growth
-intermediate and its weighted-moment upper-bound path have been removed.
+The kernel analysis uses the signed Gamma factor
+`Γ(εx + (1−ε)/2)^(εr)`, with `ε = ±1`.
+[SignedGammaKernel.lean](lean/ThisWork/SignedGammaKernel.lean),
+[SignedSaddleEquation.lean](lean/ThisWork/SignedSaddleEquation.lean), and
+[SignedKernelNorm.lean](lean/ThisWork/SignedKernelNorm.lean) share the product
+calculus, saddle equation, uniform approximation, and Stirling decomposition.
+The local chart choice changes the Gamma argument and its domain check.
+Exact saddle construction and parameter compactification are also shared.
+
+The shared implementation in [SaddleModel.lean](lean/ThisWork/SaddleModel.lean)
+handles saddle indexing, Gaussian normalization, and passage from a local
+expansion plus a negligible remainder to full moment limits.
+[SaddleModelGrowth.lean](lean/ThisWork/SaddleModelGrowth.lean) controls the
+inverse saddle normalizer. [SaddleAsymptotics.lean](lean/ThisWork/SaddleAsymptotics.lean)
+transfers its growth directly to the zeroth integral coordinate, then derives
+vector growth from the normalized moments. The contour arguments supply the
+local identities, remainder estimates, and saddle-kernel estimates.
+
+For the negative-real saddle, the Hankel banks are widened to heights
+`±R^(1/4)`, where `R = n^(1−1/r)`. Both banks and the finite connector
+are retained in the exact contour identity. A pointwise Gamma reflection
+identity separates a smooth kernel from its periodic multiplier: the lower
+multiplier tends uniformly to one, while the upper bank is suppressed.
+The smooth kernel uses the same local Neuschel expansion as the other
+branches. Sharp bounds near the saddle, a global phase gap, and explicit
+connector estimates transfer all normalized moments to the original integral.
+No finite Fourier identity or exponential-tilting argument is used.
 
 The paper-facing definitions in [PaperBranches.lean](lean/ThisWork/PaperBranches.lean)
 use the paper's exact Fourier labels: Lean index `k` represents `j = k + 1`,

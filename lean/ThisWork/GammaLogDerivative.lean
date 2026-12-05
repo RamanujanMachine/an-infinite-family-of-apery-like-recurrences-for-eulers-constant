@@ -22,14 +22,11 @@ theorem differentiableOn_GammaSeq {n : ℕ} (hn : n ≠ 0) :
     DifferentiableOn ℂ (fun s => Complex.GammaSeq s n) {s : ℂ | 0 < s.re} := by
   intro s hs
   have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  have hp : DifferentiableAt ℂ (fun z : ℂ => (n : ℂ) ^ z * (Nat.factorial n : ℂ)) s :=
-    (differentiableAt_id.const_cpow (Or.inl hn0)).mul_const _
-  have hd : DifferentiableAt ℂ (fun z : ℂ => ∏ k ∈ Finset.range (n + 1), (z + (k : ℂ))) s := by fun_prop
   have hden : (∏ k ∈ Finset.range (n + 1), (s + (k : ℂ))) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr (fun k _ => shifted_ne_zero_of_re_pos hs k)
-  change DifferentiableWithinAt ℂ (fun z => (n : ℂ) ^ z * (Nat.factorial n : ℂ) /
-    ∏ k ∈ Finset.range (n + 1), (z + (k : ℂ))) {z : ℂ | 0 < z.re} s
-  simpa only [Pi.div_def] using (hp.div hd hden).differentiableWithinAt
+  unfold Complex.GammaSeq
+  apply DifferentiableAt.differentiableWithinAt
+  fun_prop (disch := aesop)
 
 theorem GammaSeq_logDeriv_tendsto {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun n : ℕ => logDeriv (fun z => Complex.GammaSeq z (n + 1)) s)

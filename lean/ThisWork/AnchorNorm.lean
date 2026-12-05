@@ -1,6 +1,8 @@
 module
 
-public import ThisWork.KernelNorm
+public import ThisWork.SignedKernelNorm
+public import ThisWork.KernelApproximation
+public import ThisWork.HankelTails
 
 /-! Absolute normalization at a positive real anchor. Off-cut saddles can
 then be reached by integrating the exact logarithmic derivative. -/
@@ -16,7 +18,7 @@ theorem uniform_log_norm_kernel_positive_anchor {r : ℕ} (hr : 3 ≤ r)
     (b : ℕ) (j : ℤ) :
     ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop,
       |Real.log ‖kernel r b A z j n ((largeScale r n : ℂ) * (q : ℂ))‖ -
-        Real.log (commonScale r b A z n) - largeScale r n * (limitingPhase r A z j q).re| ≤
+        Real.log (commonScale r b A z n) - largeScale r n * (signedPhase 1 r A z j q).re| ≤
           C * (largeScale r n * smallParameter r n) := by
   obtain ⟨G, hG, hg⟩ := Analytic.uniform_scaled_gammaNormError_right hq hq
   have hu (i : Fin (r - 1)) := uniform_rightGammaNormError (show 1 ≤ r by omega) (hA i) hq
@@ -40,14 +42,17 @@ theorem uniform_log_norm_kernel_positive_anchor {r : ℕ} (hr : 3 ≤ r)
     exact Finset.sum_le_sum (fun i _ => hnC i q hqnorm)
   have hx : (largeScale r n : ℂ) * (q : ℂ) ∈ kernelDomain r A n :=
     hdom q (by simp) (Complex.mem_slitPlane_iff.mpr (Or.inl (by simpa using hq)))
-  have he := log_norm_kernel_error (by omega : 0 < r) hA b z j (by omega : 0 < n)
-    (Complex.ofReal_ne_zero.mpr hq.ne') hx
   have herr : Real.log ‖kernel r b A z j n ((largeScale r n : ℂ) * (q : ℂ))‖ -
-      Real.log (commonScale r b A z n) - largeScale r n * (limitingPhase r A z j q).re =
+      Real.log (commonScale r b A z n) - largeScale r n * (signedPhase 1 r A z j q).re =
       (r : ℝ) * Analytic.gammaNormError ((largeScale r n : ℂ) * (q : ℂ)) +
         ∑ i, rightGammaNormError r (A i) n q := by
-    rw [log_commonScale hA hz]
-    linarith
+    rw [kernel_eq_signedKernel]
+    simpa only [Int.cast_one, one_mul, mul_one, sub_self, zero_div, mul_zero, zero_mul, sub_zero] using
+      log_norm_signedKernel_error (Or.inl rfl : (1 : ℤ) = 1 ∨ (1 : ℤ) = -1)
+        (by omega : 0 < r) hA b z hz j (by omega : 0 < n)
+        (by simpa using (Complex.mem_slitPlane_iff.mpr (Or.inl hq) : (q : ℂ) ∈ Complex.slitPlane))
+        ⟨by simpa using hx.1, upper_re_pos hx⟩
+
   rw [herr]
   have hmain := mul_le_mul_of_nonneg_left hGamma (Nat.cast_nonneg r : (0 : ℝ) ≤ r)
   have hsum := Finset.abs_sum_le_sum_abs (s := Finset.univ) (f := fun i => rightGammaNormError r (A i) n q)

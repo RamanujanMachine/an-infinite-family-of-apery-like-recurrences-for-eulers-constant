@@ -2,6 +2,7 @@ module
 
 public import ThisWork.ParabolicContour
 public import ThisWork.LocalPhase
+public import Neuschel.ContourIntegral
 
 /-! Each half of a finite parabolic arc fits in a holomorphic disk whose
 intersection with the real axis is strictly positive. This permits contour

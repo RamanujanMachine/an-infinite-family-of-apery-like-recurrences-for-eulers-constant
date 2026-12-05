@@ -1,6 +1,6 @@
 module
 
-public import ThisWork.OffCutGrowth
+public import ThisWork.PowerMomentNorms
 public import ThisWork.PascalTranslation
 public import ThisWork.Noncancellation
 
@@ -20,10 +20,6 @@ theorem rho_injective_on_principal : Set.InjOn Phase.rho (Ioo (-Real.pi) Real.pi
     (by simpa using hb.1) (by simpa using hb.2.le) he
   have hi := congrArg Complex.im h
   simpa using hi
-
-noncomputable def firstPowerMomentTransform {r d : ℕ} (hd : d ≤ r) (n : ℕ) :
-    (Fin r → ℂ) →ₗ[ℂ] (Fin d → ℂ) :=
-  LinearMap.pi (fun k => (LinearMap.proj (k.castLE hd)).comp (powerMomentTransform r n))
 
 theorem offCut_zeroCenter_linearIndependent {r d : ℕ} (hr : 3 ≤ r) (hd : d ≤ r)
     {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)

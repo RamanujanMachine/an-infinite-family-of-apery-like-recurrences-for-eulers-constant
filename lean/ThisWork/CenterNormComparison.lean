@@ -1,24 +1,15 @@
 module
 
 public import ThisWork.PascalTranslation
-public import ThisWork.KernelNorm
+public import ThisWork.GrowthStability
+public import ThisWork.SignedKernelNorm
+public import ThisWork.KernelApproximation
+public import ThisWork.HankelTails
 
 /-! Changes of moment center preserve logarithmic growth up to `O(log n)`. -/
 
 @[expose] public section
 namespace ThisWork
-
-theorem logarithmic_error_of_symmetric_comparison {x y P : ℝ}
-    (hy : 0 < y) (hP : 0 < P) (hl : y ≤ P * x) (hu : x ≤ P * y) :
-    0 < x ∧ |Real.log x - Real.log y| ≤ Real.log P := by
-  have hx : 0 < x := by
-    by_contra! hx
-    exact (not_le_of_gt hy) (hl.trans (mul_nonpos_of_nonneg_of_nonpos hP.le hx))
-  have hlo := Real.log_le_log hy hl
-  have hup := Real.log_le_log hx hu
-  rw [Real.log_mul hP.ne' hx.ne'] at hlo
-  rw [Real.log_mul hP.ne' hy.ne'] at hup
-  exact ⟨hx, abs_le.mpr ⟨by linarith, by linarith⟩⟩
 
 theorem norm_branchIntegral_recenter_bounds {r : ℕ} (hr : 0 < r)
     {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i)
@@ -51,7 +42,8 @@ theorem logNorm_branchIntegral_recenter {r : ℕ} (hr : 0 < r)
           (r - 1 : ℕ) * (Real.log (1 + (b : ℝ)) + Real.log (n : ℝ)) := by
   obtain ⟨hl, hu⟩ := norm_branchIntegral_recenter_bounds hr hA b z j n
   have hP : 0 < (1 + (b : ℝ) * n) ^ (r - 1) := by positivity
-  obtain ⟨hx, hb⟩ := logarithmic_error_of_symmetric_comparison hI hP hl hu
+  obtain ⟨hx, hb⟩ := logarithmic_error_of_comparison hI hP hP hl hu
+  rw [max_self] at hb
   have hIm : 0 < ‖branchIntegral r b A z j n‖ := (mul_pos_iff_of_pos_left (Real.exp_pos _)).mp hx
   rw [Real.log_mul (Real.exp_pos _).ne' hIm.ne', Real.log_exp, Real.log_pow] at hb
   have hbound : Real.log (1 + (b : ℝ) * n) ≤ Real.log (1 + (b : ℝ)) + Real.log (n : ℝ) := by

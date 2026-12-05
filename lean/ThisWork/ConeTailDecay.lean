@@ -17,7 +17,7 @@ theorem hasDerivAt_log_norm_kernel_left {r : ℕ} {A : Fin (r - 1) → ℝ}
     {t y : ℝ} (ht : 0 < t) (hy : y ≠ 0) :
     HasDerivAt (fun u : ℝ => Real.log ‖kernel r b A z j n
       ((largeScale r n : ℂ) * (-(u : ℂ) + (y : ℂ) * Complex.I))‖)
-      (-largeScale r n * (exactSaddleEquation r A z j n (-(t : ℂ) + (y : ℂ) * Complex.I)).re) t := by
+      (-largeScale r n * (signedSaddleEquation 1 r A z j n (-(t : ℂ) + (y : ℂ) * Complex.I)).re) t := by
   have hR : 0 < largeScale r n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _
   have hγ : HasDerivAt (fun u : ℝ => (largeScale r n : ℂ) * (-(u : ℂ) + (y : ℂ) * Complex.I))
       (-(largeScale r n : ℂ)) t := by
@@ -78,7 +78,7 @@ theorem uniform_kernel_cone_tail_decay {r : ℕ} (hr : 3 ≤ r)
       have h := hn u (ha1.trans hu) y hy (hya.trans hu)
       have hl := Real.log_le_log hapos hu
       nlinarith [mul_le_mul_of_nonneg_left (show q ≤
-        (exactSaddleEquation r A z j n (-(u : ℂ) + (y : ℂ) * Complex.I)).re by linarith) hR.le]) hat
+        (signedSaddleEquation 1 r A z j n (-(u : ℂ) + (y : ℂ) * Complex.I)).re by linarith) hR.le]) hat
   have hKa : 0 < ‖kernel r b A z j n ((largeScale r n : ℂ) * (-(a : ℂ) + (y : ℂ) * Complex.I))‖ :=
     norm_pos_iff.mpr (kernel_ne_zero b z j n (scaled_left_mem_kernelDomain hA n hR hapos hy0))
   calc

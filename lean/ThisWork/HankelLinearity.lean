@@ -9,28 +9,6 @@ namespace ThisWork.Analytic
 
 open Set MeasureTheory
 
-theorem hankelIntegral_congr_on_trace {r h : ℝ} (hh : 0 ≤ h) {f g : ℂ → ℂ}
-    (he : ∀ x ∈ hankelTrace r h, f x = g x) :
-    hankelIntegral r h f = hankelIntegral r h g := by
-  have hlo : (∫ u in Iic r, f ((u : ℂ) - (h : ℂ) * Complex.I)) =
-      ∫ u in Iic r, g ((u : ℂ) - (h : ℂ) * Complex.I) := by
-    apply setIntegral_congr_fun measurableSet_Iic
-    intro u hu
-    apply he
-    exact Or.inl (Or.inl ⟨u, hu, by simp only [Complex.ofReal_neg, neg_mul, sub_eq_add_neg]⟩)
-  have hhi : (∫ u in Iic r, f ((u : ℂ) + (h : ℂ) * Complex.I)) =
-      ∫ u in Iic r, g ((u : ℂ) + (h : ℂ) * Complex.I) := by
-    apply setIntegral_congr_fun measurableSet_Iic
-    intro u hu
-    exact he _ (Or.inr ⟨u, hu, rfl⟩)
-  have hv : (∫ v in -h..h, Complex.I * f ((r : ℂ) + (v : ℂ) * Complex.I)) =
-      ∫ v in -h..h, Complex.I * g ((r : ℂ) + (v : ℂ) * Complex.I) := by
-    apply intervalIntegral.integral_congr
-    intro v hv
-    rw [uIcc_of_le (by linarith : -h ≤ h)] at hv
-    exact congrArg (Complex.I * ·) (he _ (Or.inl (Or.inr ⟨v, hv, rfl⟩)))
-  exact congrArg₂ (· - ·) (congrArg₂ (· + ·) hlo hv) hhi
-
 /-- Absolute convergence of each of the three defining contour pieces. -/
 def HankelIntegrable (r h : ℝ) (f : ℂ → ℂ) : Prop :=
   IntegrableOn (fun u : ℝ => f ((u : ℂ) - (h : ℂ) * Complex.I)) (Iic r) ∧

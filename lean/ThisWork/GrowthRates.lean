@@ -1,6 +1,6 @@
 module
 
-public import ThisWork.BoundaryScales
+public import ThisWork.ErrorScale
 public import Mathlib.Analysis.Asymptotics.Lemmas
 
 /-! Exponential growth comparisons at the common arbitrary-rank scale. -/
@@ -37,6 +37,16 @@ theorem HasLogNormGrowth.normEstimate {V : Type*} [NormedAddCommGroup V]
         dsimp only [E]
         ring
       _ = _ := by rw [Real.exp_add, Real.exp_log (hs n)]
+
+/-- A logarithmic kernel estimate absorbs a smaller exponential error
+without introducing a separate lower-bound argument for the kernel. -/
+theorem exp_gap_of_log_error {K S R a g E δ : ℝ} (hK : 0 < K) (hS : 0 < S)
+    (hk : |Real.log K - Real.log S - R * a| ≤ δ)
+    (hsmall : δ + E ≤ (g / 2) * R) :
+    S * Real.exp ((a - g) * R + E) ≤ K * Real.exp (-(g / 2) * R) := by
+  rw [← Real.exp_log hS, ← Real.exp_log hK, ← Real.exp_add, ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  nlinarith [(abs_le.mp hk).1]
 
 theorem tendsto_nat_pow_mul_exp_gap {r : ℕ} (hr : 1 < r) {a : ℝ}
     (ha : 0 < a) (b : ℝ) (N : ℕ) :

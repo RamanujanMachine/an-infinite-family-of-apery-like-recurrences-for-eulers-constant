@@ -190,4 +190,20 @@ theorem norm_log_add_one_sub_le {s : ℂ} (hs : 0 < s.re) :
     simpa only [norm_inv, one_div] using one_div_le_one_div_of_le hs hnt
   simpa only [sub_zero, abs_one, mul_one] using intervalIntegral.norm_integral_le_of_norm_le_const hb
 
+/-- Shifting by one gives a bound uniform on the entire right half-plane. -/
+theorem norm_digamma_succ_sub_log_le {w : ℂ} (hw : 0 < w.re) :
+    ‖Complex.digamma (w + 1) - Complex.log w‖ ≤ 2 / w.re := by
+  have hp : 1 < (w + 1).re := by simp only [Complex.add_re, Complex.one_re]; linarith
+  have hd := norm_digamma_sub_log_le hp
+  simp only [Complex.add_re, Complex.one_re, add_sub_cancel_right] at hd
+  calc
+    _ ≤ ‖Complex.digamma (w + 1) - Complex.log (w + 1)‖ +
+        ‖Complex.log (w + 1) - Complex.log w‖ := by
+          calc
+            _ = ‖(Complex.digamma (w + 1) - Complex.log (w + 1)) +
+                (Complex.log (w + 1) - Complex.log w)‖ := by congr 1; abel
+            _ ≤ _ := norm_add_le _ _
+    _ ≤ 1 / w.re + 1 / w.re := add_le_add hd (norm_log_add_one_sub_le hw)
+    _ = _ := by ring
+
 end ThisWork.Analytic

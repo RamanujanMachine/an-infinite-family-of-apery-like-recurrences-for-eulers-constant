@@ -18,8 +18,9 @@ theorem uniform_kernelPhaseError_positive_translation {r : ℕ} (hr : 3 ≤ r)
     ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop, ∀ δ : ℂ, ‖δ‖ ≤ q / 8 →
       |kernelPhaseError r b A z j n ((q : ℂ) + δ) - kernelPhaseError r b A z j n q| ≤
         C * (largeScale r n * smallParameter r n) := by
-  obtain ⟨C, hC, he⟩ := uniform_exactSaddleEquation_region hr hA z j
+  obtain ⟨C, hC, he⟩ := uniform_signedSaddleEquation_region (Or.inl rfl : (1 : ℤ) = 1 ∨ (1 : ℤ) = -1) hr hA z j
     (by positivity : 0 < q / 2) zero_lt_one (by positivity : 0 ≤ 2 * q)
+  simp only [Int.cast_one, one_mul] at he
   refine ⟨C * q / 8, by positivity, ?_⟩
   filter_upwards [he, eventually_scaled_slit_in_kernelDomain (by omega : 0 < r) hA (2 * q),
     eventually_gt_atTop (0 : ℕ)] with n hn hdom hn0 δ hδ
@@ -53,7 +54,7 @@ theorem uniform_log_norm_kernel_parabola {r : ℕ} (hr : 3 ≤ r)
     (b : ℕ) (j : ℤ) {a B : ℝ} (ha : 0 < a) (hB : 0 ≤ B) :
     ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop, ∀ δ : ℂ, ‖δ‖ ≤ a ^ 2 / 8 → ∀ auxB : ℝ, |auxB| ≤ B →
       |Real.log ‖kernel r b A z j n ((largeScale r n : ℂ) * (δ + parabolicPoint a auxB))‖ -
-        Real.log (commonScale r b A z n) - largeScale r n * (limitingPhase r A z j (δ + parabolicPoint a auxB)).re| ≤
+        Real.log (commonScale r b A z n) - largeScale r n * (signedPhase 1 r A z j (δ + parabolicPoint a auxB)).re| ≤
           C * (largeScale r n * smallParameter r n) := by
   have hq : 0 < a ^ 2 := sq_pos_of_pos ha
   obtain ⟨Ca, hCa, hanchor⟩ := uniform_log_norm_kernel_positive_anchor hr hA hz hq b j

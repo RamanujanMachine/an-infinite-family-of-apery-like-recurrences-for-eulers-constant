@@ -17,15 +17,8 @@ theorem log_norm_kernel {r : ℕ} {A : Fin (r - 1) → ℝ}
       (∑ i, Real.log ‖Complex.Gamma ((A i : ℂ) * n - x + 1)‖) +
       (2 * (Real.pi : ℂ) * Complex.I * j * x).re +
       ((Real.log z : ℂ) * ((b : ℂ) * n - x)).re := by
-  have h₀ := norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero (Analytic.not_neg_nat_of_mem_slitPlane hx.1))
-  have hi (i : Fin (r - 1)) := norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (upper_re_pos hx i))
-  simp only [kernel, norm_mul, norm_pow, norm_prod, Complex.norm_exp]
-  rw [Real.log_mul (mul_ne_zero (mul_ne_zero (pow_ne_zero r h₀)
-    (Finset.prod_ne_zero_iff.mpr (fun i _ => hi i))) (Real.exp_ne_zero _)) (Real.exp_ne_zero _),
-    Real.log_mul (mul_ne_zero (pow_ne_zero r h₀) (Finset.prod_ne_zero_iff.mpr (fun i _ => hi i)))
-      (Real.exp_ne_zero _),
-    Real.log_mul (pow_ne_zero r h₀) (Finset.prod_ne_zero_iff.mpr (fun i _ => hi i)),
-    Real.log_pow, Real.log_prod (fun i _ => hi i), Real.log_exp, Real.log_exp]
+  rw [kernel_eq_signedKernel]
+  simpa using log_norm_signedKernel (ε := 1) b z j n (by simpa using hx.1) (upper_re_pos hx)
 
 theorem uniform_log_norm_kernel_left_strip {r : ℕ} (hr : 0 < r)
     {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) {H : ℝ} (hH : 1 ≤ H)

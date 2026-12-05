@@ -16,6 +16,13 @@ noncomputable def asymmetricHankelIntegral (right low high : ℝ) (f : ℂ → �
     (∫ y in low..high, Complex.I * f ((right : ℂ) + (y : ℂ) * Complex.I)) -
     ∫ u in Iic right, f ((u : ℂ) + (high : ℂ) * Complex.I)
 
+theorem asymmetricHankelIntegral_const_mul (right low high : ℝ) (c : ℂ) (f : ℂ → ℂ) :
+    asymmetricHankelIntegral right low high (fun x => c * f x) =
+      c * asymmetricHankelIntegral right low high f := by
+  dsimp only [asymmetricHankelIntegral]
+  simp_rw [mul_left_comm Complex.I c, integral_const_mul, intervalIntegral.integral_const_mul]
+  ring
+
 theorem weighted_hankel_eq_asymmetric {r : ℕ} (hr : 0 < r)
     {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (j : ℤ) (n k : ℕ)
     {right low high : ℝ} (hright0 : 0 < right) (hright : ∀ i, right < A i * n + 1)

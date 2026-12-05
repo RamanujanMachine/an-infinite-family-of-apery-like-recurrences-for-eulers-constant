@@ -11,7 +11,8 @@ open Set Filter Metric
 open scoped Topology OnePoint
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} {j : ℤ} {ζ : ℂ} {δ : ℝ}
-    {S : CompactSaddleFamily r A z j ζ δ} {v : ℂ} (D : S.LocalParabolicData v)
+    {equation : ℕ → ℂ → OnePoint ℕ → ℂ}
+    {S : CompactSaddleFamily r A z j ζ δ equation} {v : ℂ} (D : S.LocalParabolicData v)
 
 noncomputable def quadraticRoot (q : OnePoint ℕ) : ℂ :=
   Neuschel.leadingRoot 2 ((D.speed : ℂ) * v) (S.phaseCoefficients 0 (Analytic.parameterShift D.shift q))

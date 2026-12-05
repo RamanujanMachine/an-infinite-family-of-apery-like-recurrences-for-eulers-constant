@@ -45,10 +45,10 @@ variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z θ : ℝ} {j : ℤ} (D : OffCutL
 theorem eventually_zeroCenter_branchIntegral_eq_powerMoment (hr : 1 < r)
     (hA : ∀ i, 0 < A i) {B : ℝ} (hB : 0 < B) :
     ∀ᶠ n : ℕ in atTop, ∀ k : Fin r,
-      branchIntegral r 0 A z j (D.index n) k =
-        (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * (largeScale r (D.index n) : ℂ) *
-          (-(largeScale r (D.index n) : ℂ)) ^ k.val *
-            parabolicPowerMoment r 0 A z j (D.index n) k.val D.a B (D.translation n) := by
+      branchIntegral r 0 A z j (D.localData.index n) k =
+        (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * (largeScale r (D.localData.index n) : ℂ) *
+          (-(largeScale r (D.localData.index n) : ℂ)) ^ k.val *
+            parabolicPowerMoment r 0 A z j (D.localData.index n) k.val D.a B (D.translation n) := by
   let Y := (B ^ 3 + 4 * D.a ^ 2 * B) / (4 * D.a) + 1
   have ha := D.a_pos
   have hY : 0 ≤ Y := by dsimp only [Y]; positivity
@@ -58,7 +58,7 @@ theorem eventually_zeroCenter_branchIntegral_eq_powerMoment (hr : 1 < r)
     nlinarith
   obtain ⟨η, hη, hb⟩ := ThisWork.eventually_zeroCenter_branchIntegral_eq_powerMoment hr hA z j
     D.a_pos hB hY (half_pos (sq_pos_of_pos ha)) (by nlinarith [sq_pos_of_pos ha] : D.a ^ 2 / 2 < D.a ^ 2) hheight
-  filter_upwards [D.index_tendsto.eventually hb, D.eventually_translation_lt hη] with n hn hδ k
+  filter_upwards [D.localData.index_tendsto.eventually hb, D.eventually_translation_lt hη] with n hn hδ k
   exact hn (D.translation n) hδ k
 
 end OffCutLocalData

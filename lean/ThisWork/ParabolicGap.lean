@@ -94,7 +94,7 @@ theorem uniform_log_kernel_parabolic_gap {r : ℕ} (hr : 3 ≤ r)
   have hslit (t : ℝ) : δ + parabolicPoint a t ∈ Complex.slitPlane :=
     region_mem_slitPlane (by positivity : 0 < a ^ 2 / 4)
       (by positivity : 0 < a ^ 2 / 4) (translated_parabola_region ha hδa t)
-  have hphase (t : ℝ) : limitingPhase r A z j (δ + parabolicPoint a t) =
+  have hphase (t : ℝ) : signedPhase 1 r A z j (δ + parabolicPoint a t) =
       Phase.phase r (2 * Real.arctan (b₀ / a)) (a ^ 2 + b₀ ^ 2) (δ + parabolicPoint a t) := by
     rw [limitingPhase_eq_phase (by omega : 0 < r) hA hz j hj
       (Complex.slitPlane_ne_zero (hslit t)), hscale]

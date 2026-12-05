@@ -10,7 +10,18 @@ import Lean.Util.CollectAxioms
 #print axioms ThisWork.TStar.mellinBarnes_asymptotics
 #print axioms ThisWork.OffCutLocalData.normalized_originalMoment_tendsto
 #print axioms ThisWork.offCut_noncancellation
+#print axioms ThisWork.LateralLocalData.normalized_originalMoment_tendsto
+#print axioms ThisWork.LateralLocalData.normalized_mesoscopic_hankel_tendsto
+#print axioms ThisWork.CompactSaddleFamily.LocalParabolicData.normalized_modelMoment_tendsto
+#print axioms ThisWork.CompactSaddleFamily.LocalParabolicData.vector_growth
+#print axioms ThisWork.logDeriv_signedKernel
+#print axioms ThisWork.uniform_signedSaddleEquation_region
+#print axioms ThisWork.log_norm_signedKernel_error
+#print axioms ThisWork.exists_compactSaddleFamily_of_approximation
 #print axioms ThisWork.branch_saddle_asymptotics
+#print axioms ThisWork.SaddleAsymptotics.scalar_growth
+#print axioms ThisWork.SaddleAsymptotics.growth
+#print axioms ThisWork.LateralLocalData.normalized_mesoscopic_remainder_tendsto
 #print axioms ThisWork.SaddleAsymptotics.normalized_moments
 #print axioms ThisWork.SaddleAsymptotics.normalized_recentered_moments
 #print axioms ThisWork.canonical_noncancellation
@@ -41,7 +52,18 @@ run_elab do
     ``ThisWork.branch_stronglyRecessive,
     ``ThisWork.OffCutLocalData.normalized_originalMoment_tendsto,
     ``ThisWork.offCut_noncancellation,
+    ``ThisWork.LateralLocalData.normalized_originalMoment_tendsto,
+    ``ThisWork.LateralLocalData.normalized_mesoscopic_hankel_tendsto,
+    ``ThisWork.CompactSaddleFamily.LocalParabolicData.normalized_modelMoment_tendsto,
+    ``ThisWork.CompactSaddleFamily.LocalParabolicData.vector_growth,
+    ``ThisWork.logDeriv_signedKernel,
+    ``ThisWork.uniform_signedSaddleEquation_region,
+    ``ThisWork.log_norm_signedKernel_error,
+    ``ThisWork.exists_compactSaddleFamily_of_approximation,
     ``ThisWork.branch_saddle_asymptotics,
+    ``ThisWork.SaddleAsymptotics.scalar_growth,
+    ``ThisWork.SaddleAsymptotics.growth,
+    ``ThisWork.LateralLocalData.normalized_mesoscopic_remainder_tendsto,
     ``ThisWork.SaddleAsymptotics.normalized_moments,
     ``ThisWork.SaddleAsymptotics.zeroth_growth,
     ``ThisWork.SaddleAsymptotics.normalized_recentered_moments,

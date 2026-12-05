@@ -12,7 +12,7 @@ open scoped Topology
 
 theorem norm_right_factor_tail_le {α R t y H : ℝ} {n : ℕ}
     (hα : 0 ≤ α) (hR : 0 ≤ R) (hRn : R ≤ n) (hn : 1 ≤ n)
-    (ht : 1 ≤ t) (hy : |y| ≤ H) :
+    (ht : 1 ≤ t) (hy : |y| ≤ H * t) :
     ‖(α : ℂ) * n - (R : ℂ) * (-(t : ℂ) + (y : ℂ) * Complex.I) + 1‖ ≤
       (n : ℝ) * (α + H + 2) * t := by
   rw [show (α : ℂ) * n - (R : ℂ) * (-(t : ℂ) + (y : ℂ) * Complex.I) + 1 =
@@ -23,13 +23,15 @@ theorem norm_right_factor_tail_le {α R t y H : ℝ} {n : ℕ}
       rw [Complex.norm_of_nonneg (show 0 ≤ α * n + R * t + 1 by positivity)]
       simp [abs_of_nonneg hR]
     _ ≤ (n : ℝ) * (α + H + 2) * t := by
-      have hH : 0 ≤ H := (abs_nonneg y).trans hy
-      nlinarith [show (1 : ℝ) ≤ n by exact_mod_cast hn,
-        mul_le_mul_of_nonneg_right hRn (show 0 ≤ t by linarith),
-        mul_le_mul_of_nonneg_left hy hR,
-        mul_le_mul_of_nonneg_right hRn hH,
-        mul_nonneg (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (show 0 ≤ α + H + 1 by positivity))
-          (show 0 ≤ t - 1 by linarith)]
+      have hH : 0 ≤ H := nonneg_of_mul_nonneg_left ((abs_nonneg y).trans hy) (by linarith : 0 < t)
+      have hnt : 1 ≤ (n : ℝ) * t := by nlinarith [show (1 : ℝ) ≤ n by exact_mod_cast hn]
+      have hyt : R * |y| ≤ (n : ℝ) * H * t := by
+        calc
+          _ ≤ R * (H * t) := mul_le_mul_of_nonneg_left hy hR
+          _ ≤ (n : ℝ) * (H * t) := mul_le_mul_of_nonneg_right hRn (by positivity)
+          _ = _ := by ring
+      nlinarith [mul_le_mul_of_nonneg_right hRn (show 0 ≤ t by linarith),
+        mul_nonneg (mul_nonneg hα (Nat.cast_nonneg (α := ℝ) n)) (show 0 ≤ t - 1 by linarith)]
 
 theorem re_digamma_le_log_norm_add_one {z : ℂ} (hz : 2 ≤ z.re) :
     (Complex.digamma z).re ≤ Real.log ‖z‖ + 1 := by
@@ -41,7 +43,7 @@ theorem re_digamma_le_log_norm_add_one {z : ℂ} (hz : 2 ≤ z.re) :
 
 theorem re_digamma_right_tail_le {α R t y H : ℝ} {n : ℕ}
     (hα : 0 ≤ α) (hR : 0 ≤ R) (hRn : R ≤ n) (hn : 1 ≤ n)
-    (ht : 1 ≤ t) (hy : |y| ≤ H) (hA : 4 ≤ α * n) :
+    (ht : 1 ≤ t) (hy : |y| ≤ H * t) (hA : 4 ≤ α * n) :
     (Complex.digamma ((α : ℂ) * n - (R : ℂ) * (-(t : ℂ) + (y : ℂ) * Complex.I) + 1)).re ≤
       Real.log (n : ℝ) + Real.log (α + H + 2) + Real.log t + 1 := by
   have hz : 2 ≤ ((α : ℂ) * n - (R : ℂ) * (-(t : ℂ) + (y : ℂ) * Complex.I) + 1).re := by
@@ -53,7 +55,7 @@ theorem re_digamma_right_tail_le {α R t y H : ℝ} {n : ℕ}
     (show 0 < ‖(α : ℂ) * n - (R : ℂ) * (-(t : ℂ) + (y : ℂ) * Complex.I) + 1‖ from
       (show (0 : ℝ) < 2 by norm_num).trans_le (hz.trans (Complex.re_le_norm _)))
     (norm_right_factor_tail_le hα hR hRn hn ht hy)
-  have hH : 0 ≤ H := (abs_nonneg y).trans hy
+  have hH : 0 ≤ H := nonneg_of_mul_nonneg_left ((abs_nonneg y).trans hy) (by linarith : 0 < t)
   have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
   rw [Real.log_mul (mul_pos hn₀ (show 0 < α + H + 2 by positivity)).ne'
     (show t ≠ 0 by linarith), Real.log_mul hn₀.ne' (show α + H + 2 ≠ 0 by positivity)] at hl

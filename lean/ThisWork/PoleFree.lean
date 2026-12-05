@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 public import ThisWork.ContourDefinitions
-public import ThisWork.ContourTrace
+public import ThisWork.ComplexLogTools
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Complex.RealDeriv
 
 /-! Shared analytic tools for Mellin–Barnes contour integrals. -/
 

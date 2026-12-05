@@ -2,6 +2,7 @@ module
 
 public import ThisWork.ParabolicContour
 public import ThisWork.KernelApproximation
+public import ThisWork.Regions
 
 /-! Uniform logarithmic norm comparisons for the actual Gamma kernel on
 translated parabolic arcs, obtained by integrating its exact logarithmic

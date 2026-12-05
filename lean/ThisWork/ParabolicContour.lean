@@ -85,11 +85,12 @@ theorem uniform_exactSaddleEquation_parabola {r : ℕ} (hr : 3 ≤ r)
     {a : ℝ} (ha : 0 < a) (B : ℝ) :
     ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop, ∀ δ : ℂ, ‖δ‖ ≤ a ^ 2 / 8 →
       ∀ b : ℝ, |b| ≤ B →
-        ‖exactSaddleEquation r A z j n (δ + parabolicPoint a b) -
-          limitingEquation r A z j (δ + parabolicPoint a b)‖ ≤ C * smallParameter r n := by
-  obtain ⟨C, hC, h⟩ := uniform_exactSaddleEquation_region hr hA z j
+        ‖signedSaddleEquation 1 r A z j n (δ + parabolicPoint a b) -
+          signedLimit 1 r A z j (δ + parabolicPoint a b)‖ ≤ C * smallParameter r n := by
+  obtain ⟨C, hC, h⟩ := uniform_signedSaddleEquation_region (Or.inl rfl : (1 : ℤ) = 1 ∨ (1 : ℤ) = -1) hr hA z j
     (by positivity : 0 < a ^ 2 / 4) (by positivity : 0 < a ^ 2 / 4)
     (by positivity : 0 ≤ a ^ 2 / 8 + a ^ 2 + B ^ 2)
+  simp only [Int.cast_one, one_mul] at h
   refine ⟨C, hC, ?_⟩
   filter_upwards [h] with n hn δ hδ b hb
   exact hn _ (norm_translated_parabola_le hδ hb) (translated_parabola_region ha hδ b)

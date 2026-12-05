@@ -1,6 +1,7 @@
 module
 
 public import ThisWork.SaddleAsymptotics
+public import ThisWork.BranchCenterGrowth
 
 /-! The growth estimate for every original branch in every rank at least three. -/
 

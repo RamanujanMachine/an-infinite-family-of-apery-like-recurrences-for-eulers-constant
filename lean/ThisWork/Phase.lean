@@ -24,14 +24,6 @@ theorem log_rho {θ : ℝ} (hθ : θ ∈ Ioo (-Real.pi) Real.pi) :
   · simpa using hθ.1
   · simpa using hθ.2.le
 
-theorem rho_mem_slitPlane {θ : ℝ} (hθ : θ ∈ Ioo (-Real.pi) Real.pi) :
-    rho θ ∈ Complex.slitPlane := by
-  have harg : Complex.arg (rho θ) = θ := by
-    rw [← Complex.log_im, log_rho hθ]
-    simp
-  exact Complex.mem_slitPlane_iff_arg.mpr
-    ⟨by rw [harg]; exact hθ.2.ne, Complex.exp_ne_zero _⟩
-
 theorem equation_saddle (r : ℕ) {θ c : ℝ}
     (hθ : θ ∈ Ioo (-Real.pi) Real.pi) (hc : 0 < c) :
     equation r θ c ((c : ℂ) * rho θ) = 0 := by

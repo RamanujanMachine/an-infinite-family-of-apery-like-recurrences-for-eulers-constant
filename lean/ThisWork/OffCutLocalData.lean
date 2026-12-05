@@ -1,6 +1,7 @@
 module
 
 public import ThisWork.LocalWindowIdentity
+public import ThisWork.SaddleModel
 public import ThisWork.ParabolicCoordinates
 
 /-! Proven local saddle data for every off-cut branch in arbitrary rank.
@@ -29,10 +30,12 @@ theorem exists_offCutLocalData {r : ℕ} (hr : 3 ≤ r) {A : Fin (r - 1) → ℝ
   have hc := saddleScale_pos hA hz
   obtain ⟨a, ha, b, hscale, _, hpoint⟩ := exists_parabolic_coordinates hc hθ
   have hslit := parabolicPoint_mem_slitPlane ha b
-  have hzero : limitingEquation r A z j (parabolicPoint a b) = 0 := by
+  have hzero : signedLimit 1 r A z j (parabolicPoint a b) = 0 := by
     rw [limitingEquation_eq_phase (by omega : 0 < r) hA hz j hj (Complex.slitPlane_ne_zero hslit), hpoint]
     exact Phase.equation_saddle r hθ hc
-  obtain ⟨d, _, hdslit, ⟨S⟩⟩ := exists_compactSaddleFamily hr hA z j hslit hzero
+  obtain ⟨d, _, hdslit, ⟨S⟩⟩ := exists_compactSaddleFamily (label := j)
+    (Or.inl rfl : (1 : ℤ) = 1 ∨ (1 : ℤ) = -1) hr hA z j
+    (by simpa using hslit) hzero Complex.isOpen_slitPlane hslit
   have hpositive : 0 < (S.phaseCoefficients 0 ∞ *
       (2 * Complex.I * ((a : ℂ) + (b : ℂ) * Complex.I)) ^ 2).re := by
     rw [S.parabolic_quadratic_coefficient ha]
@@ -45,18 +48,8 @@ namespace OffCutLocalData
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z θ : ℝ} {j : ℤ} (D : OffCutLocalData r A z j θ)
 
 theorem tangent_ne_zero : 2 * Complex.I * ((D.a : ℂ) + (D.b : ℂ) * Complex.I) ≠ 0 := by
-  have hw : (D.a : ℂ) + (D.b : ℂ) * Complex.I ≠ 0 := by
-    intro he
-    have h := congrArg Complex.re he
-    simp at h
-    linarith [D.a_pos]
-  exact mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero) hw
-
-theorem normalizedLocalMoment_tendsto (hr : 1 < r) (k : ℕ) :
-    Tendsto (fun n : ℕ => D.localData.normalizedLocalMoment
-      (largeScale r (n + D.localData.shift + D.family.firstIndex)) k n)
-      atTop (𝓝 (((saddleScale r A z : ℂ) * Phase.rho θ) ^ k)) := by
-  simpa only [D.saddle_eq] using D.localData.normalizedLocalMoment_tendsto hr D.tangent_ne_zero k
+  exact mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero)
+    (Complex.ne_zero_of_re_pos (by simpa using D.a_pos))
 
 end OffCutLocalData
 end ThisWork

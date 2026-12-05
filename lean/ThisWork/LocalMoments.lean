@@ -11,11 +11,13 @@ open Set Filter Metric
 open scoped Topology OnePoint
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} {j : ℤ} {ζ : ℂ} {δ : ℝ}
+    {equation : ℕ → ℂ → OnePoint ℕ → ℂ}
 
-structure LocalParabolicData (S : CompactSaddleFamily r A z j ζ δ) (v : ℂ) where
+structure LocalParabolicData (S : CompactSaddleFamily r A z j ζ δ equation) (v : ℂ) where
   shift : ℕ
   speed : ℝ
   speed_pos : 0 < speed
+  speed_small : speed ≤ 1 / 8
   positive : Neuschel.LocalContourModel 2 0 ((speed : ℂ) * v)
     (fun q => S.phaseCoefficients 0 (Analytic.parameterShift shift q))
     (fun t q => S.phase t (Analytic.parameterShift shift q)) (ball 0 (δ / 2))
@@ -25,33 +27,33 @@ structure LocalParabolicData (S : CompactSaddleFamily r A z j ζ δ) (v : ℂ) w
     (fun t q => S.phase t (Analytic.parameterShift shift q)) (ball 0 (δ / 2))
     (fun u : ℝ => quadraticArc v ((u : ℂ) * (-speed : ℂ)))
 
-theorem exists_localParabolicData (S : CompactSaddleFamily r A z j ζ δ) {v : ℂ}
+theorem exists_localParabolicData (S : CompactSaddleFamily r A z j ζ δ equation) {v : ℂ}
     (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) : Nonempty (S.LocalParabolicData v) := by
-  obtain ⟨N, d, hd, hmodels⟩ := S.exists_local_parabolic_models hpos
+  obtain ⟨N, d, hd, hdsmall, hmodels⟩ := S.exists_local_parabolic_models hpos
   have hp := hmodels 1 (Or.inl rfl)
   have hm := hmodels (-1) (Or.inr rfl)
   simp only [one_mul] at hp
   simp only [Complex.ofReal_neg, neg_mul, one_mul] at hm
-  exact ⟨⟨N, d, hd, hp.some, hm.some⟩⟩
+  exact ⟨⟨N, d, hd, hdsmall, hp.some, hm.some⟩⟩
 
-noncomputable def momentAmplitude (S : CompactSaddleFamily r A z j ζ δ)
+noncomputable def momentAmplitude (S : CompactSaddleFamily r A z j ζ δ equation)
     (N k : ℕ) (t : ℂ) (q : OnePoint ℕ) : ℂ :=
   (t + S.saddle (Analytic.parameterShift N q)) ^ k
 
-theorem continuous_momentAmplitude (S : CompactSaddleFamily r A z j ζ δ) (N k : ℕ) :
+theorem continuous_momentAmplitude (S : CompactSaddleFamily r A z j ζ δ equation) (N k : ℕ) :
     Continuous (Function.uncurry (S.momentAmplitude N k)) := by
   change Continuous (fun w : ℂ × OnePoint ℕ => (w.1 + S.saddle (Analytic.parameterShift N w.2)) ^ k)
   exact (continuous_fst.add (S.saddle.continuous.comp
     ((Analytic.parameterShift N).continuous.comp continuous_snd))).pow k
 
-theorem differentiableOn_momentAmplitude (S : CompactSaddleFamily r A z j ζ δ)
+theorem differentiableOn_momentAmplitude (S : CompactSaddleFamily r A z j ζ δ equation)
     (N k : ℕ) (q : OnePoint ℕ) (G : Set ℂ) :
     DifferentiableOn ℂ (fun t => S.momentAmplitude N k t q) G :=
   (differentiableOn_id.add_const (S.saddle (Analytic.parameterShift N q))).pow k
 
 namespace LocalParabolicData
 
-variable {S : CompactSaddleFamily r A z j ζ δ} {v : ℂ} (D : S.LocalParabolicData v)
+variable {S : CompactSaddleFamily r A z j ζ δ equation} {v : ℂ} (D : S.LocalParabolicData v)
 
 noncomputable def halfMoment (R : ℝ) (k : ℕ) (q : OnePoint ℕ) (d cutoff : ℝ) : ℂ :=
   ∫ u in 0..cutoff, ((d : ℂ) * (v - 2 * ((u : ℂ) * (d : ℂ)))) *

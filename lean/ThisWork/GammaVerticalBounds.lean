@@ -4,7 +4,7 @@ public import ThisWork.ParabolicPhase
 public import ThisWork.GammaNorm
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-/-! Vertical Gamma comparisons for the fixed-height reflected Hankel banks. -/
+/-! Vertical Gamma comparisons with an explicit height-dependent cost. -/
 
 @[expose] public section
 namespace ThisWork

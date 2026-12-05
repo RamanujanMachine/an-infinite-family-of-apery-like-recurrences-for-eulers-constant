@@ -20,16 +20,10 @@ theorem parabolicPoint_mem_slitPlane {a : ℝ} (ha : 0 < a) (b : ℝ) :
   rw [Complex.mem_slitPlane_iff]
   by_cases hb : b = 0
   · left
-    simp only [parabolicPoint, hb, Complex.ofReal_zero, zero_mul, add_zero,
-      pow_two, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
-    positivity
+    simpa [parabolicPoint, hb, pow_two] using mul_pos ha ha
   · right
-    have hm : 2 * a * b ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) ha.ne') hb
-    convert hm using 1
-    simp only [parabolicPoint, pow_two, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-      mul_zero, mul_one, zero_sub, add_zero, zero_add, neg_zero]
-    ring
+    simpa [parabolicPoint, pow_two, Complex.mul_im, mul_comm, ← two_mul,
+      mul_assoc, and_comm] using mul_ne_zero (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) ha.ne') hb
 
 theorem arg_right_halfplane {a : ℝ} (ha : 0 < a) (b : ℝ) :
     Complex.arg ((a : ℂ) + (b : ℂ) * Complex.I) = Real.arctan (b / a) := by
@@ -42,11 +36,8 @@ theorem arg_right_halfplane {a : ℝ} (ha : 0 < a) (b : ℝ) :
 theorem log_parabolicPoint {a : ℝ} (ha : 0 < a) (b : ℝ) :
     Complex.log (parabolicPoint a b) =
       2 * Complex.log ((a : ℂ) + (b : ℂ) * Complex.I) := by
-  have hn : (a : ℂ) + (b : ℂ) * Complex.I ≠ 0 := by
-    intro he
-    have h := congrArg Complex.re he
-    simp at h
-    linarith
+  have hn : (a : ℂ) + (b : ℂ) * Complex.I ≠ 0 :=
+    Complex.ne_zero_of_re_pos (by simpa using ha)
   have hh := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr
     (Or.inl (show 0 < ((a : ℂ) + (b : ℂ) * Complex.I).re by simpa using ha)))
   rw [parabolicPoint, pow_two, Complex.log_mul hn hn ⟨by linarith [hh.1], by linarith [hh.2]⟩]
@@ -111,20 +102,6 @@ theorem hasDerivAt_parabolicPhase {a : ℝ} (ha : 0 < a) (b₀ b : ℝ) :
     field_simp
     ring
 
-theorem deriv_parabolicPhase_neg {a b₀ b : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b₀) (hb : b₀ < b) :
-    deriv (parabolicPhase a b₀) b < 0 := by
-  have hbpos : 0 < b := hb₀.trans_lt hb
-  have hsq : a ^ 2 + b₀ ^ 2 < a ^ 2 + b ^ 2 := by
-    nlinarith [mul_pos (sub_pos.mpr hb) (show 0 < b + b₀ by linarith)]
-  have hlog : 0 < Real.log (a ^ 2 + b ^ 2) - Real.log (a ^ 2 + b₀ ^ 2) :=
-    sub_pos.mpr (Real.log_lt_log (by positivity) hsq)
-  have har : 0 < Real.arctan (b / a) - Real.arctan (b₀ / a) :=
-    sub_pos.mpr (Real.arctan_lt_arctan_iff.mpr ((div_lt_div_iff_of_pos_right ha).mpr hb))
-  rw [(hasDerivAt_parabolicPhase ha b₀ b).deriv]
-  have h1 : 0 < 2 * b * (Real.log (a ^ 2 + b ^ 2) - Real.log (a ^ 2 + b₀ ^ 2)) := by positivity
-  have h2 : 0 < 4 * a * (Real.arctan (b / a) - Real.arctan (b₀ / a)) := by positivity
-  nlinarith
-
 theorem deriv_parabolicPhase_pos {a b₀ b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hb₀ : b < b₀) :
     0 < deriv (parabolicPhase a b₀) b := by
   have hsq : a ^ 2 + b ^ 2 < a ^ 2 + b₀ ^ 2 := by
@@ -137,6 +114,15 @@ theorem deriv_parabolicPhase_pos {a b₀ b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (h
   have h1 : 0 ≤ 2 * b * (Real.log (a ^ 2 + b₀ ^ 2) - Real.log (a ^ 2 + b ^ 2)) := by positivity
   have h2 : 0 < 4 * a * (Real.arctan (b₀ / a) - Real.arctan (b / a)) := by positivity
   nlinarith
+
+theorem deriv_parabolicPhase_neg {a b₀ b : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b₀) (hb : b₀ < b) :
+    deriv (parabolicPhase a b₀) b < 0 := by
+  have hp := deriv_parabolicPhase_pos ha hb₀ hb
+  have hl : Real.log (a ^ 2 + b₀ ^ 2) ≤ Real.log (a ^ 2 + b ^ 2) :=
+    Real.log_le_log (by positivity) (by nlinarith)
+  rw [(hasDerivAt_parabolicPhase ha b b₀).deriv] at hp
+  rw [(hasDerivAt_parabolicPhase ha b₀ b).deriv]
+  nlinarith [mul_nonneg (sub_nonneg.mpr hb.le) (sub_nonneg.mpr hl)]
 
 theorem parabolicPhase_strict_max_nonneg {a b₀ b : ℝ} (ha : 0 < a)
     (hb₀ : 0 ≤ b₀) (hb : 0 ≤ b) (hne : b ≠ b₀) :

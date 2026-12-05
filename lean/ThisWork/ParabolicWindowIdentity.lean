@@ -96,7 +96,7 @@ theorem eventually_localKernelMoment_eq_parabolic_window (hr : 0 < r)
               kernel r b A z j n ((largeScale r n : ℂ) *
                 (σ - parabolicPoint a auxB + parabolicPoint a t))) := by
   filter_upwards [eventually_intervalIntegrable_parabolic_power hr hA b z j ha] with n hn σ hσ k
-  simpa only [localKernelMoment, kernelHalfMoment, Complex.ofReal_neg] using
+  simpa only [localKernelMoment, modelMoment, quadraticHalfMoment, Complex.ofReal_neg] using
     two_sided_quadratic_integral_eq_parabolic_window a auxB D.speed D.positive.cutoff D.negative.cutoff σ
     (fun s => s ^ k * kernel r b A z j n ((largeScale r n : ℂ) * s))
     (hn _ hσ k _ _) (hn _ hσ k _ _)

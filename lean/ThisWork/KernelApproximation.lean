@@ -10,35 +10,24 @@ namespace ThisWork
 
 open Set
 
-noncomputable def limitingPhase (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ)
-    (j : ℤ) (s : ℂ) : ℂ := s * (limitingEquation r A z j s - r)
-
-theorem hasDerivAt_limitingPhase (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ)
-    (j : ℤ) {s : ℂ} (hs : s ∈ Complex.slitPlane) :
-    HasDerivAt (limitingPhase r A z j) (limitingEquation r A z j s) s := by
-  convert (hasDerivAt_id s).mul
-    ((hasDerivAt_limitingEquation r A z j hs).sub_const (r : ℂ)) using 1
-  · rfl
-  · simp only [one_mul, id_eq, mul_div_cancel₀ _ (Complex.slitPlane_ne_zero hs), sub_add_cancel]
-
 noncomputable def kernelPhaseError (r b : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ)
     (j : ℤ) (n : ℕ) (s : ℂ) : ℝ :=
   Real.log ‖kernel r b A z j n ((largeScale r n : ℂ) * s)‖ -
-    largeScale r n * (limitingPhase r A z j s).re
+    largeScale r n * (signedPhase 1 r A z j s).re
 
 theorem hasDerivAt_kernelPhaseError_comp {r b : ℕ} {A : Fin (r - 1) → ℝ}
     {z : ℝ} {j : ℤ} {n : ℕ} {γ : ℝ → ℂ} {v : ℂ} {t : ℝ}
     (hγ : HasDerivAt γ v t) (hslit : γ t ∈ Complex.slitPlane)
     (hdom : (largeScale r n : ℂ) * γ t ∈ kernelDomain r A n) :
     HasDerivAt (fun u => kernelPhaseError r b A z j n (γ u))
-      (largeScale r n * (v * (exactSaddleEquation r A z j n (γ t) -
-        limitingEquation r A z j (γ t))).re) t := by
+      (largeScale r n * (v * (signedSaddleEquation 1 r A z j n (γ t) -
+        signedLimit 1 r A z j (γ t))).re) t := by
   have hf : DifferentiableOn ℂ (kernel r b A z j n) (kernelDomain r A n) :=
     fun x hx => (differentiableAt_kernel b z j n hx).differentiableWithinAt
   have hK := Analytic.hasDerivAt_log_norm_comp (isOpen_kernelDomain r A n) hf
     (fun x hx => kernel_ne_zero b z j n hx) (hγ.const_mul (largeScale r n : ℂ)) hdom
   have hφ := (Complex.reCLM.hasFDerivAt.comp_hasDerivAt t
-    (Neuschel.hasDerivAt_primitive_comp (hasDerivAt_limitingPhase r A z j hslit) hγ)).const_mul
+    (Neuschel.hasDerivAt_primitive_comp (hasDerivAt_signedPhase 1 r A z j (by simpa only [Int.cast_one, one_mul] using hslit)) hγ)).const_mul
       (largeScale r n)
   convert hK.sub hφ using 1
   · rfl
@@ -56,22 +45,22 @@ theorem kernelPhaseError_curve_bound {r b : ℕ} {A : Fin (r - 1) → ℝ}
     (hslit : ∀ t ∈ uIcc a auxB, γ t ∈ Complex.slitPlane)
     (hdom : ∀ t ∈ uIcc a auxB, (largeScale r n : ℂ) * γ t ∈ kernelDomain r A n)
     (herr : ∀ t ∈ uIcc a auxB,
-      ‖exactSaddleEquation r A z j n (γ t) - limitingEquation r A z j (γ t)‖ ≤ ε) :
+      ‖signedSaddleEquation 1 r A z j n (γ t) - signedLimit 1 r A z j (γ t)‖ ≤ ε) :
     |kernelPhaseError r b A z j n (γ auxB) - kernelPhaseError r b A z j n (γ a)| ≤
       largeScale r n * L * ε * |auxB - a| := by
   have hR : 0 < largeScale r n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _
   have hb (t : ℝ) (ht : t ∈ uIcc a auxB) :
-      ‖largeScale r n * (v t * (exactSaddleEquation r A z j n (γ t) -
-        limitingEquation r A z j (γ t))).re‖ ≤ largeScale r n * L * ε := by
+      ‖largeScale r n * (v t * (signedSaddleEquation 1 r A z j n (γ t) -
+        signedLimit 1 r A z j (γ t))).re‖ ≤ largeScale r n * L * ε := by
     calc
-      _ = largeScale r n * |(v t * (exactSaddleEquation r A z j n (γ t) -
-          limitingEquation r A z j (γ t))).re| := by
+      _ = largeScale r n * |(v t * (signedSaddleEquation 1 r A z j n (γ t) -
+          signedLimit 1 r A z j (γ t))).re| := by
         rw [Real.norm_eq_abs, abs_mul, abs_of_pos hR]
-      _ ≤ largeScale r n * ‖v t * (exactSaddleEquation r A z j n (γ t) -
-          limitingEquation r A z j (γ t))‖ :=
+      _ ≤ largeScale r n * ‖v t * (signedSaddleEquation 1 r A z j n (γ t) -
+          signedLimit 1 r A z j (γ t))‖ :=
         mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) hR.le
-      _ = largeScale r n * (‖v t‖ * ‖exactSaddleEquation r A z j n (γ t) -
-          limitingEquation r A z j (γ t)‖) := by rw [norm_mul]
+      _ = largeScale r n * (‖v t‖ * ‖signedSaddleEquation 1 r A z j n (γ t) -
+          signedLimit 1 r A z j (γ t)‖) := by rw [norm_mul]
       _ ≤ largeScale r n * (L * ε) := mul_le_mul_of_nonneg_left
         (mul_le_mul (hv t ht) (herr t ht) (norm_nonneg _) ((norm_nonneg _).trans (hv t ht))) hR.le
       _ = _ := by ring
@@ -83,8 +72,8 @@ theorem kernelPhaseError_curve_bound {r b : ℕ} {A : Fin (r - 1) → ℝ}
 theorem limitingPhase_eq_phase {r : ℕ} (hr : 0 < r)
     {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (j : ℤ) {θ : ℝ} (hj : (r : ℝ) * θ = -2 * Real.pi * j) {s : ℂ} (hs : s ≠ 0) :
-    limitingPhase r A z j s = Phase.phase r θ (saddleScale r A z) s := by
-  unfold limitingPhase Phase.phase
+    signedPhase 1 r A z j s = Phase.phase r θ (saddleScale r A z) s := by
+  unfold signedPhase Phase.phase
   rw [limitingEquation_eq_phase hr hA hz j hj hs]
 
 

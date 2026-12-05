@@ -13,7 +13,8 @@ open Set Filter Metric
 open scoped Topology OnePoint
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} {j : ℤ} {ζ : ℂ} {δ : ℝ}
-    (S : CompactSaddleFamily r A z j ζ δ)
+    {equation : ℕ → ℂ → OnePoint ℕ → ℂ}
+    (S : CompactSaddleFamily r A z j ζ δ equation)
 
 noncomputable def phaseCoefficients (n : ℕ) (q : OnePoint ℕ) : ℂ :=
   iteratedDeriv (n + 2) (fun t => S.phase t q) 0 / ((n + 2).factorial : ℂ)
@@ -45,20 +46,31 @@ theorem phase_second_deriv (q : OnePoint ℕ) :
       (fun t ht => (S.hasDerivAt_phase ht q).deriv)
   exact he.deriv_eq.trans (deriv.fun_neg)
 
-theorem phaseCoefficients_zero_limit (hζ : ζ ∈ Complex.slitPlane) :
-    S.phaseCoefficients 0 ∞ = -(r : ℂ) / (2 * ζ) := by
-  have he : (fun t => S.shiftedEquation t ∞) = (fun t => limitingEquation r A z j (t + ζ)) :=
-    funext S.shiftedEquation_limit
+/-- The quadratic coefficient is read from the model equation, irrespective
+of whether that equation came from the original kernel or a lateral model. -/
+theorem phaseCoefficients_zero_eq (q : OnePoint ℕ) :
+    S.phaseCoefficients 0 q =
+      -deriv (fun s => equation S.firstIndex s q) (S.saddle q) / 2 := by
   simp only [phaseCoefficients, zero_add, show 2 = 1 + 1 from rfl,
-    iteratedDeriv_succ, iteratedDeriv_zero, S.phase_second_deriv, he,
-    deriv_comp_add_const, zero_add, (hasDerivAt_limitingEquation r A z j hζ).deriv]
+    iteratedDeriv_succ, iteratedDeriv_zero, S.phase_second_deriv]
+  simp only [shiftedEquation]
   norm_num [Nat.factorial]
+  simpa only [zero_add] using
+    deriv_comp_add_const (fun s => equation S.firstIndex s q) (S.saddle q) 0
+
+theorem phaseCoefficients_zero_limit {ε : ℤ} {label : ℤ}
+    (S : CompactSaddleFamily r A z label ζ δ (parameterEquation ε r A z j))
+    (hζ : (ε : ℂ) * ζ ∈ Complex.slitPlane) :
+    S.phaseCoefficients 0 ∞ = -(r : ℂ) / (2 * ζ) := by
+  rw [S.phaseCoefficients_zero_eq, S.saddle_limit]
+  change -deriv (signedLimit ε r A z j) ζ / 2 = _
+  rw [(hasDerivAt_signedLimit ε r A z j hζ).deriv]
   ring
 
 theorem parabolic_quadratic_coefficient {a b : ℝ} (ha : 0 < a)
     (S : CompactSaddleFamily r A z j (parabolicPoint a b) δ) :
     S.phaseCoefficients 0 ∞ * (2 * Complex.I * ((a : ℂ) + (b : ℂ) * Complex.I)) ^ 2 = 2 * (r : ℂ) := by
-  rw [S.phaseCoefficients_zero_limit (parabolicPoint_mem_slitPlane ha b)]
+  rw [S.phaseCoefficients_zero_limit (by simpa using parabolicPoint_mem_slitPlane ha b)]
   calc
     _ = (-1 / 2 : ℂ) * (((r : ℂ) / parabolicPoint a b) *
         (2 * Complex.I * ((a : ℂ) + (b : ℂ) * Complex.I)) ^ 2) := by ring

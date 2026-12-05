@@ -1,7 +1,10 @@
 module
 
-public import ThisWork.BoundarySaddleData
 public import ThisWork.SaddleVectorGrowth
+public import ThisWork.CanonicalBranches
+public import ThisWork.LateralOriginalMoments
+public import ThisWork.SaddleModelGrowth
+public import ThisWork.SaddleKernelGrowth
 
 /-! One saddle-extraction interface for every original Fourier branch,
 including the negative-real saddle in even rank. -/
@@ -10,16 +13,16 @@ including the negative-real saddle in even rank. -/
 namespace ThisWork
 
 open Set Filter
-open scoped Topology
+open scoped Topology OnePoint
 
-/-- Growth and normalized moment extraction at one limiting saddle. -/
+/-- Scalar growth and normalized moment extraction at one limiting saddle. -/
 structure SaddleAsymptotics (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) (j : ℤ) (ζ : ℂ) where
   normalizer : ℕ → ℂ
-  eventually_normalizer_ne_zero : ∀ᶠ n : ℕ in atTop, normalizer n ≠ 0
   moments : ∀ k : Fin r, Tendsto (fun n => normalizer n *
     powerMomentTransform r n (branchIntegral r 0 A z j n) k) atTop (𝓝 (ζ ^ k.val))
-  growth : HasLogNormGrowth r (commonScale r 0 A z) (-(r : ℝ) * ζ.re)
-    (branchIntegral r 0 A z j)
+  rank_ge_three : 3 ≤ r
+  scalar_growth : HasLogNormGrowth r (commonScale r 0 A z) (-(r : ℝ) * ζ.re)
+    (fun n => branchIntegral r 0 A z j n ⟨0, by omega⟩)
 
 namespace SaddleAsymptotics
 
@@ -33,6 +36,11 @@ theorem zeroth_tendsto (hr : 0 < r) :
       atTop (𝓝 1) := by
   simpa only [powerMomentTransform, LinearMap.coe_mk, AddHom.coe_mk,
     pow_zero, inv_one, one_mul] using D.moments ⟨0, hr⟩
+
+theorem eventually_normalizer_ne_zero : ∀ᶠ n : ℕ in atTop, D.normalizer n ≠ 0 := by
+  filter_upwards [(D.zeroth_tendsto (by have hr := D.rank_ge_three; omega)).eventually
+    (isOpen_ne.mem_nhds one_ne_zero)] with n hn
+  exact (mul_ne_zero_iff.mp hn).1
 
 theorem eventually_zeroth_ne_zero (hr : 0 < r) :
     ∀ᶠ n : ℕ in atTop, branchIntegral r 0 A z j n ⟨0, hr⟩ ≠ 0 := by
@@ -51,30 +59,18 @@ theorem normalized_moments (hr : 0 < r) (k : Fin r) :
   simp only [Pi.div_apply]
   field_simp
 
-/-- The scalar zeroth coordinate has the same exponential rate as the vector. -/
+/-- Vector growth is a consequence of scalar growth and the normalized
+power moments, with the polynomial loss absorbed at the theorem's error scale. -/
+theorem growth : HasLogNormGrowth r (commonScale r 0 A z) (-(r : ℝ) * ζ.re)
+    (branchIntegral r 0 A z j) := by
+  apply vector_growth_of_normalized_moments D.rank_ge_three D.scalar_growth (branchIntegral r 0 A z j) ζ
+  intro k
+  simpa only [div_eq_mul_inv, mul_comm] using D.normalized_moments (by have h := D.rank_ge_three; omega) k
+
+/-- Scalar growth is read directly from the saddle normalizer. -/
 theorem zeroth_growth (hr : 3 ≤ r) :
     HasLogNormGrowth r (commonScale r 0 A z) (-(r : ℝ) * ζ.re)
-      (fun n => branchIntegral r 0 A z j n ⟨0, by omega⟩) := by
-  let zero : Fin r := ⟨0, by omega⟩
-  let L : Fin r → ℂ := fun k => ζ ^ k.val
-  let M := ‖L‖ + 1
-  have hM : 0 < M := by dsimp only [M]; positivity
-  have hconv : Tendsto (fun n => fun k : Fin r =>
-      powerMomentTransform r n (branchIntegral r 0 A z j n) k /
-        branchIntegral r 0 A z j n zero) atTop (𝓝 L) :=
-    tendsto_pi_nhds.mpr (fun k => D.normalized_moments (by omega) k)
-  apply D.growth.of_polynomial_lower_bound hr hM (r - 1)
-  filter_upwards [D.eventually_zeroth_ne_zero (by omega),
-    hconv.norm.eventually_lt_const (lt_add_one ‖L‖),
-    (largeScale_tendsto (by omega : 1 < r)).eventually (eventually_ge_atTop (1 : ℝ)),
-    eventually_ge_atTop (1 : ℕ)] with n hn0 hnB hnR hn1
-  refine ⟨norm_le_pi_norm _ zero, ?_⟩
-  have hcomponents (k : Fin r) :
-      ‖(branchIntegral r 0 A z j n zero)⁻¹ * powerMomentTransform r n (branchIntegral r 0 A z j n) k‖ ≤ M := by
-    simpa only [div_eq_mul_inv, mul_comm] using (norm_le_pi_norm _ k).trans hnB.le
-  have hv := norm_vector_le_of_normalized_power_moments (by omega : 0 < r) hn1 hnR
-    hM.le (inv_ne_zero hn0) (branchIntegral r 0 A z j n) hcomponents
-  simpa only [inv_inv, mul_comm M] using hv
+      (fun n => branchIntegral r 0 A z j n ⟨0, by omega⟩) := D.scalar_growth
 
 /-- Undo the exact moment recentering. This is the normalized Vandermonde
 column for the original moments `(bn-x)^k`, with arbitrary equal slope `b`. -/
@@ -103,22 +99,49 @@ theorem normalized_recentered_moments (hr : 0 < r) (hA : ∀ i, 0 < A i)
 
 end SaddleAsymptotics
 
-/-- The exceptional Fourier branch satisfies the same saddle interface. -/
+/-- Contour reductions supply only local moments and the kernel growth;
+normalization, deindexing, and scalar growth are assembled once. -/
+private theorem saddle_asymptotics_of_model {r : ℕ} (hr : 3 ≤ r)
+    {A : Fin (r - 1) → ℝ} {z : ℝ} {j label : ℤ} {ζ : ℂ} {δ : ℝ}
+    {equation : ℕ → ℂ → OnePoint ℕ → ℂ} {S : CompactSaddleFamily r A z label ζ δ equation}
+    {v : ℂ} (D : S.LocalParabolicData v) (hv : v ≠ 0) {c : ℂ} (hc : c ≠ 0)
+    {K : ℕ → ℂ} (hK : ∀ᶠ n : ℕ in atTop, K n ≠ 0)
+    (hgrowth : ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop,
+      |Real.log ‖K n‖ - Real.log (commonScale r 0 A z (D.index n)) -
+        (-(r : ℝ) * ζ.re) * largeScale r (D.index n)| ≤
+          C * (largeScale r (D.index n) * smallParameter r (D.index n)))
+    (hmoments : ∀ k : Fin r, Tendsto (fun n => D.normalizer c K n *
+      powerMomentTransform r (D.index n) (branchIntegral r 0 A z j (D.index n)) k)
+        atTop (𝓝 (ζ ^ k.val))) : Nonempty (SaddleAsymptotics r A z j ζ) := by
+  exact ⟨{
+    normalizer := fun n => D.normalizer c K (n - D.offset)
+    moments := fun k => D.tendsto_deindex
+      (f := fun m n => D.normalizer c K n * powerMomentTransform r m (branchIntegral r 0 A z j m) k)
+      (hmoments k)
+    rank_ge_three := hr
+    scalar_growth := by
+      apply (D.normalizer_inverse_growth hr hv hc hK _ _ hgrowth).of_normalized_tendsto_one hr
+      have hz := D.tendsto_deindex
+        (f := fun m n => D.normalizer c K n * powerMomentTransform r m
+          (branchIntegral r 0 A z j m) ⟨0, by omega⟩) (hmoments ⟨0, by omega⟩)
+      simpa only [inv_inv, powerMomentTransform, LinearMap.coe_mk, AddHom.coe_mk,
+        pow_zero, inv_one, one_mul] using hz }⟩
+
 private theorem evenBoundary_saddle_asymptotics {r : ℕ} (hr : 3 ≤ r)
     {A : Fin (r - 1) → ℝ} {z : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
-    (half : ℕ) (hrh : r = 2 * half) :
+    (half : ℕ) (heven : r = 2 * half) :
     Nonempty (SaddleAsymptotics r A z half (-(saddleScale r A z : ℂ))) := by
-  obtain ⟨hS, hm⟩ := evenBoundary_scalar_and_moments hr hA hz half hrh
-  let S (n : ℕ) := (2 * (Real.pi : ℂ) * Complex.I) ^ (r - 1) * boundaryScalar r A z n
-  have hg := vector_growth_of_normalized_moments hr hS (branchIntegral r 0 A z half)
-    (-(saddleScale r A z : ℂ)) hm
-  refine ⟨{
-    normalizer := fun n => (S n)⁻¹
-    eventually_normalizer_ne_zero := hS.choose_spec.2.mono
-      (fun _ hn => inv_ne_zero (norm_pos_iff.mp hn.1))
-    moments := hm
-    growth := ?_ }⟩
-  simpa only [Complex.neg_re, Complex.ofReal_re, mul_neg, neg_mul, neg_neg] using hg
+  obtain ⟨D⟩ := exists_lateralLocalData hr hA hz
+  have hc : 2 * (Real.pi : ℂ) * Complex.I ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) Complex.I_ne_zero
+  apply saddle_asymptotics_of_model hr D.localData one_ne_zero
+    (mul_ne_zero (inv_ne_zero hc) (pow_ne_zero r hc))
+    (Eventually.of_forall (D.saddleKernel_ne_zero hA 0)) ?_
+    (fun k => by simpa only [LateralLocalData.localNormalizer] using
+      D.local_normalized_originalMoment_tendsto hr hA hz half heven k)
+  obtain ⟨C, hC, hb⟩ := D.saddleKernel_growth hr hA hz 0
+  refine ⟨C, hC, hb.mono (fun n hn => ?_)⟩
+  simpa only [Complex.neg_re, Complex.ofReal_re, neg_mul_neg, mul_comm (largeScale r (D.localData.index n))] using hn
 
 /-- Saddle asymptotics for all branches. Only the contour reduction at `-1`
 requires a separate case; the resulting moment and growth interface is common. -/
@@ -140,20 +163,10 @@ theorem branch_saddle_asymptotics {r : ℕ} (hr : 3 ≤ r)
     have hθ := branchAngle_mem_principal (by omega : 0 < r) k hk
     obtain ⟨D⟩ := exists_offCutLocalData hr hA hz (branchLabel r k) hθ
       (branchAngle_relation (by omega : 0 < r) k)
-    refine ⟨{
-      normalizer := D.normalizingScalar
-      eventually_normalizer_ne_zero := D.eventually_normalizingScalar_ne_zero (by omega) hA
-      moments := D.normalized_originalMoment_tendsto hr hA hz
-      growth := ?_ }⟩
-    have hg := D.zeroCenter_logNorm_growth hr hA hz
-    obtain ⟨C, hC, hb⟩ := hg
-    refine ⟨C, hC, hb.mono (fun n hn => ⟨hn.1, ?_⟩)⟩
-    have heq : -(r : ℝ) * ((saddleScale r A z : ℂ) * Phase.rho (branchAngle r k)).re *
-        largeScale r n = -(largeScale r n * ((r : ℝ) * saddleScale r A z *
-          (Phase.rho (branchAngle r k)).re)) := by
-      simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-      ring
-    rw [heq, sub_neg_eq_add]
-    exact hn.2
+    have hc : (2 * (Real.pi : ℂ) * Complex.I)⁻¹ ≠ 0 := inv_ne_zero
+      (mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) Complex.I_ne_zero)
+    simpa only [D.saddle_eq] using saddle_asymptotics_of_model hr D.localData D.tangent_ne_zero hc
+      (D.eventually_saddleKernel_ne_zero (by omega) hA 0) (D.saddleKernel_growth hr hA hz 0)
+      (fun k => by simpa only [D.saddle_eq, OffCutLocalData.localNormalizer] using D.local_normalized_originalMoment_tendsto hr hA hz k)
 
 end ThisWork

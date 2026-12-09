@@ -6,7 +6,7 @@ public import ThisWork.OriginalMomentLimits
 public import ThisWork.MomentTranslation
 
 /-! Moment limits for the original exceptional Fourier branch. The exact
-Hankel widening retains both banks and all finite contour pieces. -/
+Hankel widening retains both banks and the right connector. -/
 
 @[expose] public section
 namespace ThisWork
@@ -46,33 +46,25 @@ namespace LateralLocalData
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} (D : LateralLocalData r A z)
 
-theorem original_bank_split (hr : 0 < r) (hA : ∀ i, 0 < A i)
+theorem original_bank_eq_periodic
     (half : ℕ) (heven : r = 2 * half) (b k n : ℕ) {v : ℝ} (hv : 1 ≤ |v|) :
     (∫ u in Iic (1 / 2 : ℝ), scaledKernel r b A z half (D.localData.index n) k ((u : ℂ) + (v : ℂ) * Complex.I)) =
-      (2 * (Real.pi : ℂ) * Complex.I)^r * D.periodicBankMoment b k n v + D.originalBankSegment b k half n v := by
-  have hi := integrableOn_scaledKernel_horizontal hr hA b k (D.localData.index n) z half hv
-  have hi' := hi.mono_set (show Iic (-1 : ℝ) ⊆ Iic (1 / 2 : ℝ) from fun u hu => hu.trans (by norm_num))
-  have he := intervalIntegral.integral_Iic_sub_Iic hi' hi
-  have hleft : (∫ u in Iic (-1 : ℝ), scaledKernel r b A z half (D.localData.index n) k ((u : ℂ) + (v : ℂ) * Complex.I)) =
       (2 * (Real.pi : ℂ) * Complex.I)^r * D.periodicBankMoment b k n v := by
-    rw [periodicBankMoment, ← integral_const_mul]
-    apply integral_congr_ae
-    apply Eventually.of_forall
-    intro u
-    have hv0 : v ≠ 0 := by intro he; simp only [he, abs_zero] at hv; linarith
-    have hx : ((u : ℂ) + (v : ℂ) * Complex.I).im ≠ 0 := by simpa using hv0
-    change (((u : ℂ) + (v : ℂ) * Complex.I) / (largeScale r (D.localData.index n) : ℂ))^k *
-      kernel r b A z half (D.localData.index n) ((u : ℂ) + (v : ℂ) * Complex.I) = _
-    rw [kernel_eq_lateralKernel half heven b A z (D.localData.index n) hx]
-    dsimp only [bankIntegrand, bankMultiplier]
-    ring
-  rw [hleft] at he
-  change _ - _ = D.originalBankSegment b k half n v at he
-  linear_combination he
+  rw [periodicBankMoment, ← integral_const_mul]
+  apply integral_congr_ae
+  apply Eventually.of_forall
+  intro u
+  have hv0 : v ≠ 0 := by intro he; simp only [he, abs_zero] at hv; linarith
+  have hx : ((u : ℂ) + (v : ℂ) * Complex.I).im ≠ 0 := by simpa using hv0
+  change (((u : ℂ) + (v : ℂ) * Complex.I) / (largeScale r (D.localData.index n) : ℂ))^k *
+    kernel r b A z half (D.localData.index n) ((u : ℂ) + (v : ℂ) * Complex.I) = _
+  rw [kernel_eq_lateralKernel half heven b A z (D.localData.index n) hx]
+  dsimp only [bankIntegrand, bankMultiplier]
+  ring
 
 /-- After normalization, the original Hankel integral is its leading smooth
 lower bank plus one negligible remainder. The remainder retains both periodic
-corrections and every finite contour piece. -/
+corrections and the right connector. -/
 theorem normalized_mesoscopic_remainder_tendsto (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (half : ℕ) (heven : r = 2 * half) (b k : ℕ) :
     Tendsto (fun n => D.realNormalizer b n *
@@ -91,21 +83,41 @@ theorem normalized_mesoscopic_remainder_tendsto (hr : 3 ≤ r) (hA : ∀ i, 0 < 
     filter_upwards [hlow] with n hn
     simpa only [abs_neg] using hn
   have ht := (((D.lower_periodic_bank_error hr hA hz b k).const_mul
-    ((2 * (Real.pi : ℂ) * Complex.I)^r)).add
-      (D.originalBankSegment_vanish hr hA hz b k half (fun n => -D.bankHeight n) hlow)).add
+    ((2 * (Real.pi : ℂ) * Complex.I)^r))).add
       (D.originalConnector_vanish hr hA hz b k half)
   have ht' := (ht.sub ((D.upper_periodic_bank_vanish hr hA hz b k).const_mul
-      ((2 * (Real.pi : ℂ) * Complex.I)^r))).sub
-      (D.originalBankSegment_vanish hr hA hz b k half D.bankHeight hhigh)
+      ((2 * (Real.pi : ℂ) * Complex.I)^r)))
   simp only [add_zero, sub_zero, mul_zero] at ht'
   apply ht'.congr'
   filter_upwards [hlow, hhigh] with n hnlo hnhi
   rw [asymmetricHankelIntegral,
-    D.original_bank_split (by omega) hA half heven b k n hnlo.1,
-    D.original_bank_split (by omega) hA half heven b k n hnhi.1]
+    D.original_bank_eq_periodic half heven b k n hnlo.1,
+    D.original_bank_eq_periodic half heven b k n hnhi.1]
   change _ = D.realNormalizer b n * ((_ + D.originalConnector b k half n - _) -
     (2 * (Real.pi : ℂ) * Complex.I)^r * D.bankMoment b k n (-D.bankHeight n))
   ring
+
+/-- Flatten the smooth lower bank including its connector at `Re x = 1/2`. -/
+theorem normalized_mesoscopic_real_remainder_tendsto (hr : 3 ≤ r)
+    (hA : ∀ i, 0 < A i) (hz : 0 < z) (half : ℕ) (heven : r = 2 * half) (b k : ℕ) :
+    Tendsto (fun n => D.realNormalizer b n *
+      (asymmetricHankelIntegral (1 / 2) (-D.bankHeight n) (D.bankHeight n)
+        (scaledKernel r b A z half (D.localData.index n) k) -
+          (2 * (Real.pi : ℂ) * Complex.I)^r * lateralRealMoment r b A z (D.localData.index n) k))
+      atTop (𝓝 0) := by
+  have hv : ∀ᶠ n : ℕ in atTop, |-D.bankHeight n| ≤ D.bankHeight n :=
+    Eventually.of_forall (fun n => by rw [abs_neg, abs_of_nonneg (D.bankHeight_nonneg n)])
+  have h := (D.normalized_mesoscopic_remainder_tendsto hr hA hz half heven b k).sub
+    ((D.modelConnector_vanish hr hA hz b k (fun n => -D.bankHeight n) hv).const_mul
+      ((2 * (Real.pi : ℂ) * Complex.I)^r))
+  simp only [mul_zero, sub_zero] at h
+  apply h.congr'
+  filter_upwards [hv, D.bankMoment_deformation hr hA hz b k] with n hvn hbank
+  have he : lateralRealMoment r b A z (D.localData.index n) k = D.bankMoment b k n 0 := by
+    simp [lateralRealMoment, bankMoment, bankIntegrand]
+  rw [he]
+  linear_combination -D.realNormalizer b n * ((2 * (Real.pi : ℂ) * Complex.I)^r) *
+    hbank (-D.bankHeight n) hvn
 
 theorem normalized_mesoscopic_hankel_tendsto (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (half : ℕ) (heven : r = 2 * half) (b k : ℕ) :
@@ -113,11 +125,9 @@ theorem normalized_mesoscopic_hankel_tendsto (hr : 3 ≤ r) (hA : ∀ i, 0 < A i
       asymmetricHankelIntegral (1 / 2) (-D.bankHeight n) (D.bankHeight n)
         (scaledKernel r b A z half (D.localData.index n) k)) atTop
       (𝓝 ((2 * (Real.pi : ℂ) * Complex.I)^r * (-(saddleScale r A z : ℂ))^k)) := by
-  have hv : ∀ᶠ n : ℕ in atTop, |-D.bankHeight n| ≤ D.bankHeight n :=
-    Eventually.of_forall (fun n => by rw [abs_neg, abs_of_nonneg (D.bankHeight_nonneg n)])
-  have ht := ((D.normalized_bankMoment_tendsto hr hA hz b k (fun n => -D.bankHeight n) hv).const_mul
+  have ht := ((D.real_normalized_moment_tendsto hr hA hz b k).const_mul
     ((2 * (Real.pi : ℂ) * Complex.I)^r)).add
-      (D.normalized_mesoscopic_remainder_tendsto hr hA hz half heven b k)
+      (D.normalized_mesoscopic_real_remainder_tendsto hr hA hz half heven b k)
   simp only [add_zero] at ht
   apply ht.congr'
   exact Eventually.of_forall (fun n => by ring)

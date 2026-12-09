@@ -19,16 +19,16 @@ and numerical evaluation of limits, approximation errors, and delta values.
 
 The examples then explore:
 
-- The order-3 recurrence from Section 8.1, from its conservative matrix field
-  and trajectory through the recurrence, initial values, and convergence to γ.
-- Three trajectories that fail to converge to γ, with asymptotic analysis and
-  a comparison of their errors against a converging trajectory.
+- The order-3 construction in the manuscript, from its conservative matrix
+  field and trajectory to a recurrence giving approximations to γ + log(z)
+  for positive rational z.
 - A family of order-3 recurrences, including proven and conjectured convergent
   cases, compared numerically with the constructions of Aptekarev et al. and Rivoal.
-- An explicit gauge equivalence between the `(0, 0; 1, 1, 1)` trajectory and
-  Rivoal's construction, checked symbolically.
-- Higher-order examples of orders 4 and 5, whose convergence is supported
-  numerically but is not proved in the paper.
+- A symbolic check of the gauge transform, up to a scalar factor, between
+  the dual `(0, 0; 1, 1, 1)` trajectory and Rivoal's recurrence at z = 1.
+- Three trajectories that fail to approximate γ, with primal asymptotics
+  and a comparison of their errors against a trajectory that converges to γ.
+- Order-4 and order-5 examples in the proven family $\mathcal{T}_r$ at z = 1.
 
 The notebook includes result tables and the code generating the convergence
 comparison figures.
@@ -137,7 +137,7 @@ the arbitrary-rank proof is the primary development directly under `ThisWork`.
 
 The trajectory corollary
 [`ThisWork.TStar.mellinBarnes_asymptotics`](lean/ThisWork/Trajectories.lean)
-explicitly assumes membership in `𝒯ᵣ*`: signed integer upper coordinates
+explicitly assumes membership in $\mathcal{T}_r$, with signed integer upper coordinates
 `aᵢ ≤ 0` and equal positive integer lower coordinates `b`.
 It applies the analytic theorem with `Aᵢ = b − aᵢ`, proving growth,
 independence, and strong recessiveness for those integral sequences.

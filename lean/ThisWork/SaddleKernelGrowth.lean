@@ -12,25 +12,33 @@ namespace ThisWork
 open Set Filter Metric
 open scoped Topology OnePoint
 
-theorem exists_local_limitingPhase_lipschitz (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) (j : ℤ)
-    {ζ : ℂ} (hζ : ζ ∈ Complex.slitPlane) :
+theorem exists_local_signedPhase_lipschitz (chart : ℤ) (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) (j : ℤ)
+    {ζ : ℂ} (hζ : (chart : ℂ) * ζ ∈ Complex.slitPlane) :
     ∃ d > 0, ∃ L ≥ 0, ∀ s ∈ ball ζ d,
-      ‖signedPhase 1 r A z j s - signedPhase 1 r A z j ζ‖ ≤ ‖s - ζ‖ * L := by
+      ‖signedPhase chart r A z j s - signedPhase chart r A z j ζ‖ ≤ ‖s - ζ‖ * L := by
+  let U : Set ℂ := {s | (chart : ℂ) * s ∈ Complex.slitPlane}
+  have hU : IsOpen U := Complex.isOpen_slitPlane.preimage (by fun_prop)
   obtain ⟨d, hd, _, _, _, _, _, _, hclosed, _⟩ :=
-    exists_local_slit_region (ε := 1) (by simpa using hζ) Complex.isOpen_slitPlane hζ
-  have hEq : DifferentiableOn ℂ (signedLimit 1 r A z j) Complex.slitPlane :=
-    fun _ hs => (hasDerivAt_signedLimit 1 r A z j (by simpa only [Int.cast_one, one_mul] using hs)).differentiableAt.differentiableWithinAt
+    exists_local_slit_region hζ hU hζ
+  have hEq : DifferentiableOn ℂ (signedLimit chart r A z j) U :=
+    fun _ hs => (hasDerivAt_signedLimit chart r A z j hs).differentiableAt.differentiableWithinAt
   obtain ⟨L, hL⟩ := (isCompact_closedBall ζ d).exists_bound_of_continuousOn (hEq.continuousOn.mono hclosed)
   refine ⟨d, hd, max 0 L, le_max_left _ _, fun s hs => ?_⟩
   have h := Analytic.norm_primitive_sub_le_ball (q := fun _ : ℂ => (0 : ℂ))
     (mem_ball_self hd) hs
-    (fun t ht => hasDerivAt_signedPhase 1 r A z j (by simpa only [Int.cast_one, one_mul] using (hclosed (ball_subset_closedBall ht))))
+    (fun t ht => hasDerivAt_signedPhase chart r A z j (hclosed (ball_subset_closedBall ht)))
     (fun t _ => hasDerivAt_const t (0 : ℂ))
     (by simpa only [sub_zero] using (hEq.continuousOn.mono
       (fun _ ht => hclosed (ball_subset_closedBall ht))))
     (fun t ht => by simpa only [sub_zero] using
       (hL t (ball_subset_closedBall ht)).trans (le_max_right 0 L))
   simpa only [sub_self, sub_zero] using h
+
+theorem exists_local_limitingPhase_lipschitz (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) (j : ℤ)
+    {ζ : ℂ} (hζ : ζ ∈ Complex.slitPlane) :
+    ∃ d > 0, ∃ L ≥ 0, ∀ s ∈ ball ζ d,
+      ‖signedPhase 1 r A z j s - signedPhase 1 r A z j ζ‖ ≤ ‖s - ζ‖ * L := by
+  exact exists_local_signedPhase_lipschitz 1 r A z j (by simpa using hζ)
 
 theorem uniform_log_norm_kernel_near_saddle {r : ℕ} (hr : 3 ≤ r)
     {A : Fin (r - 1) → ℝ} {z a auxB : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z) (ha : 0 < a)

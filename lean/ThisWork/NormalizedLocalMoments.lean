@@ -12,7 +12,7 @@ open scoped Topology OnePoint
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} {j : ℤ} {ζ : ℂ} {δ : ℝ}
     {equation : ℕ → ℂ → OnePoint ℕ → ℂ}
-    {S : CompactSaddleFamily r A z j ζ δ equation} {v : ℂ} (D : S.LocalParabolicData v)
+    {S : CompactSaddleFamily r A z j ζ δ equation} {v curvature : ℂ} (D : S.LocalParabolicData v curvature)
 
 noncomputable def quadraticRoot (q : OnePoint ℕ) : ℂ :=
   Neuschel.leadingRoot 2 ((D.speed : ℂ) * v) (S.phaseCoefficients 0 (Analytic.parameterShift D.shift q))

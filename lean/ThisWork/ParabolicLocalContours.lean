@@ -13,28 +13,28 @@ namespace ThisWork
 open Set Filter Metric
 open scoped Topology OnePoint
 
-noncomputable def quadraticArc (v t : ℂ) : ℂ := t * v - t ^ 2
+noncomputable def quadraticArc (v t : ℂ) (c : ℂ := 1) : ℂ := t * v - c * t ^ 2
 
-@[simp] theorem quadraticArc_zero (v : ℂ) : quadraticArc v 0 = 0 := by simp [quadraticArc]
+@[simp] theorem quadraticArc_zero (v : ℂ) (c : ℂ := 1) : quadraticArc v 0 c = 0 := by simp [quadraticArc]
 
-theorem continuous_quadraticArc (v : ℂ) : Continuous (quadraticArc v) := by
+theorem continuous_quadraticArc (v : ℂ) (c : ℂ := 1) : Continuous (fun t => quadraticArc v t c) := by
   unfold quadraticArc
   fun_prop
 
-theorem hasDerivAt_quadraticArc (v t : ℂ) :
-    HasDerivAt (quadraticArc v) (v - 2 * t) t := by
-  convert ((hasDerivAt_id t).mul_const v).sub ((hasDerivAt_id t).pow 2) using 1
+theorem hasDerivAt_quadraticArc (v t : ℂ) (c : ℂ := 1) :
+    HasDerivAt (fun u => quadraticArc v u c) (v - c * (2 * t)) t := by
+  convert ((hasDerivAt_id t).mul_const v).fun_sub (((hasDerivAt_id t).pow 2).const_mul c) using 1
   · rfl
   · simp
 
-theorem hasDerivAt_scaled_quadraticArc (v : ℂ) (d u : ℝ) :
-    HasDerivAt (fun t : ℝ => quadraticArc v ((t : ℂ) * (d : ℂ)))
-      ((d : ℂ) * (v - 2 * ((u : ℂ) * (d : ℂ)))) u := by
+theorem hasDerivAt_scaled_quadraticArc (v : ℂ) (d u : ℝ) (c : ℂ := 1) :
+    HasDerivAt (fun t : ℝ => quadraticArc v ((t : ℂ) * (d : ℂ)) c)
+      ((d : ℂ) * (v - c * (2 * ((u : ℂ) * (d : ℂ))))) u := by
   have hlin : HasDerivAt (fun t : ℝ => (t : ℂ) * (d : ℂ)) (d : ℂ) u := by
     simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one, one_mul] using
       (Complex.ofRealCLM.hasDerivAt.mul_const (d : ℂ))
-  exact Neuschel.hasDerivAt_primitive_comp (f := fun t => v - 2 * t)
-    (hasDerivAt_quadraticArc v ((u : ℂ) * (d : ℂ))) hlin
+  exact Neuschel.hasDerivAt_primitive_comp (f := fun t => v - c * (2 * t))
+    (hasDerivAt_quadraticArc v ((u : ℂ) * (d : ℂ)) c) hlin
 
 namespace CompactSaddleFamily
 
@@ -57,22 +57,22 @@ theorem exists_shift_quadratic_positive {v : ℂ}
   | coe k => exact hN (k + N) (Nat.le_add_left N k)
 
 theorem exists_uniform_parabolic_lower_bound {v : ℂ}
-    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) :
+    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) (c : ℂ := 1) :
     ∃ N : ℕ, ∃ R > 0, ∃ α > 0, ∀ u : ℝ, |u| < R → ∀ q : OnePoint ℕ,
-      quadraticArc v u ∈ ball 0 (δ / 2) ∧
-        α * u ^ 2 ≤ (S.phase (quadraticArc v u) (Analytic.parameterShift N q)).re := by
+      quadraticArc v u c ∈ ball 0 (δ / 2) ∧
+        α * u ^ 2 ≤ (S.phase (quadraticArc v u c) (Analytic.parameterShift N q)).re := by
   obtain ⟨N, hN⟩ := S.exists_shift_quadratic_positive hpos
-  have hnear : ∀ᶠ t : ℂ in 𝓝 0, quadraticArc v t ∈ ball 0 (δ / 2) := by
-    apply (continuous_quadraticArc v).continuousAt.tendsto.eventually
-    rw [quadraticArc_zero]
+  have hnear : ∀ᶠ t : ℂ in 𝓝 0, quadraticArc v t c ∈ ball 0 (δ / 2) := by
+    apply (continuous_quadraticArc v c).continuousAt.tendsto.eventually
+    rw [quadraticArc_zero v c]
     filter_upwards [ball_mem_nhds (0 : ℂ) (half_pos S.radius_pos)] with t ht
     exact ht
   obtain ⟨R₀, hR₀, hmap⟩ := Metric.eventually_nhds_iff_ball.mp hnear
   let H : ℂ → OnePoint ℕ → ℂ := fun t q =>
-    S.quadraticFactor (quadraticArc v t) (Analytic.parameterShift N q) * (v - t) ^ 2
+    S.quadraticFactor (quadraticArc v t c) (Analytic.parameterShift N q) * (v - c * t) ^ 2
   have hg : Continuous (fun w : ℂ × OnePoint ℕ =>
-      (quadraticArc v w.1, Analytic.parameterShift N w.2)) :=
-    ((continuous_quadraticArc v).comp continuous_fst).prodMk
+      (quadraticArc v w.1 c, Analytic.parameterShift N w.2)) :=
+    ((continuous_quadraticArc v c).comp continuous_fst).prodMk
       ((Analytic.parameterShift N).continuous.comp continuous_snd)
   have hH : ContinuousOn (Function.uncurry H) (ball (0 : ℂ) R₀ ×ˢ univ) :=
     ((S.quadraticFactor_regular).1.comp hg.continuousOn
@@ -87,7 +87,7 @@ theorem exists_uniform_parabolic_lower_bound {v : ℂ}
   have hcenter_bound (q : OnePoint ℕ) : α < (H 0 q).re := by
     have h : (S.phaseCoefficients 0 (Analytic.parameterShift N q₀) * v ^ 2).re ≤
         (S.phaseCoefficients 0 (Analytic.parameterShift N q) * v ^ 2).re := hmin (mem_univ q)
-    simp only [H, quadraticArc_zero, S.quadraticFactor_center, sub_zero]
+    simp only [H, quadraticArc_zero, S.quadraticFactor_center, mul_zero, sub_zero]
     dsimp only [α]
     linarith [hN q₀]
   obtain ⟨R, hR, hsub, hpositive⟩ := Neuschel.exists_uniform_mapsTo_nhds isOpen_ball
@@ -97,7 +97,7 @@ theorem exists_uniform_parabolic_lower_bound {v : ℂ}
   have hut : (u : ℂ) ∈ ball 0 R := by simpa only [mem_ball, dist_zero_right, Complex.norm_real,
     Real.norm_eq_abs] using hu
   refine ⟨hmap u (hsub hut), ?_⟩
-  have he : S.phase (quadraticArc v u) (Analytic.parameterShift N q) =
+  have he : S.phase (quadraticArc v u c) (Analytic.parameterShift N q) =
       (u : ℂ) ^ 2 * H u q := by
     rw [S.phase_eq_quadratic]
     dsimp only [quadraticArc, H]
@@ -108,22 +108,22 @@ theorem exists_uniform_parabolic_lower_bound {v : ℂ}
   nlinarith [sq_nonneg u]
 
 theorem exists_uniform_parabolic_positivity {v : ℂ}
-    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) :
+    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) (c : ℂ := 1) :
     ∃ N : ℕ, ∃ R > 0, ∀ u : ℝ, |u| < R → u ≠ 0 → ∀ q : OnePoint ℕ,
-      quadraticArc v u ∈ ball 0 (δ / 2) ∧
-        0 < (S.phase (quadraticArc v u) (Analytic.parameterShift N q)).re := by
-  obtain ⟨N, R, hR, α, hα, hb⟩ := S.exists_uniform_parabolic_lower_bound hpos
+      quadraticArc v u c ∈ ball 0 (δ / 2) ∧
+        0 < (S.phase (quadraticArc v u c) (Analytic.parameterShift N q)).re := by
+  obtain ⟨N, R, hR, α, hα, hb⟩ := S.exists_uniform_parabolic_lower_bound hpos c
   refine ⟨N, R, hR, fun u hu hune q => ?_⟩
   exact ⟨(hb u hu q).1, (mul_pos hα (sq_pos_of_ne_zero hune)).trans_le (hb u hu q).2⟩
 
 theorem exists_local_parabolic_models {v : ℂ}
-    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) :
+    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) (c : ℂ := 1) :
     ∃ N : ℕ, ∃ d > 0, d ≤ 1 / 8 ∧ ∀ e : ℝ, e = 1 ∨ e = -1 →
       Nonempty (Neuschel.LocalContourModel 2 0 (((e * d : ℝ) : ℂ) * v)
         (fun q => S.phaseCoefficients 0 (Analytic.parameterShift N q))
         (fun t q => S.phase t (Analytic.parameterShift N q)) (ball 0 (δ / 2))
-        (fun u : ℝ => quadraticArc v ((u : ℂ) * ((e * d : ℝ) : ℂ)))) := by
-  obtain ⟨N, R, hR, hb⟩ := S.exists_uniform_parabolic_positivity hpos
+        (fun u : ℝ => quadraticArc v ((u : ℂ) * ((e * d : ℝ) : ℂ)) c)) := by
+  obtain ⟨N, R, hR, hb⟩ := S.exists_uniform_parabolic_positivity hpos c
   have hv : v ≠ 0 := by intro he; simp [he] at hpos
   let d := min (R / 2) (1 / 8)
   have hd : 0 < d := lt_min (half_pos hR) (by norm_num)
@@ -138,10 +138,10 @@ theorem exists_local_parabolic_models {v : ℂ}
     (ball (0 : ℂ) (δ / 2) ×ˢ univ) at hP
   have he0 : e ≠ 0 := by rcases he with rfl | rfl <;> norm_num
   have hγ : HasDerivWithinAt
-      (fun u : ℝ => quadraticArc v ((u : ℂ) * ((e * d : ℝ) : ℂ)))
+      (fun u : ℝ => quadraticArc v ((u : ℂ) * ((e * d : ℝ) : ℂ)) c)
       (((e * d : ℝ) : ℂ) * v) (Ici 0) 0 := by
     simpa only [Complex.ofReal_zero, zero_mul, mul_zero, sub_zero] using
-      (hasDerivAt_scaled_quadraticArc v (e * d) 0).hasDerivWithinAt
+      (hasDerivAt_scaled_quadraticArc v (e * d) 0 c).hasDerivWithinAt
   apply Neuschel.exists_localContourModel isOpen_ball (mem_ball_self (half_pos S.radius_pos))
     (by decide) hP (fun q => S.differentiableOn_phase (Analytic.parameterShift N q))
     (fun q => S.phase_expansion (Analytic.parameterShift N q))

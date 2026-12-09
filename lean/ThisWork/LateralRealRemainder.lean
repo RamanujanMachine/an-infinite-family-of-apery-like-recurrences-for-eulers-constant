@@ -22,27 +22,17 @@ namespace LateralLocalData
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} (D : LateralLocalData r A z)
 
-noncomputable def outsideRealMomentNorm (b k n : ℕ) : ℝ :=
-  ∫ x in Iic (1 / 2 : ℝ),
-    (Ioc (largeScale r (D.localData.index n) * ((D.localData.center n).re - D.localData.realWindowLeft))
-      (largeScale r (D.localData.index n) * ((D.localData.center n).re + D.localData.realWindowRight)))ᶜ.indicator
-      (fun x : ℝ => ‖((x : ℂ) / (largeScale r (D.localData.index n) : ℂ)) ^ k *
-        signedKernel (-1) r b A z 0 (D.localData.index n) x‖) x
-
-theorem real_moment_remainder_with_abs (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z) (b k : ℕ) :
+theorem real_moment_remainder (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z) (b k : ℕ) :
     ∃ g > 0, ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop,
       IntegrableOn (fun x : ℝ => ((x : ℂ) / (largeScale r (D.localData.index n) : ℂ)) ^ k *
         signedKernel (-1) r b A z 0 (D.localData.index n) x) (Iic (1 / 2 : ℝ)) ∧
       ‖lateralRealMoment r b A z (D.localData.index n) k -
         (largeScale r (D.localData.index n) : ℂ) * D.realWindowMoment b k n‖ ≤
         C * (1 + largeScale r (D.localData.index n)) * commonScale r b A z (D.localData.index n) *
-          Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r (D.localData.index n)) ∧
-      D.outsideRealMomentNorm b k n ≤
-        C * (1 + largeScale r (D.localData.index n)) * commonScale r b A z (D.localData.index n) *
-          Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r (D.localData.index n)) := by
-  obtain ⟨T, hT, hTc, g, hg, hb⟩ := lateral_real_remainder_majorant hr hA hz D.halfWidth_pos b k
+          Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r (D.localData.index n))  := by
+  obtain ⟨T, hT, hTc, g, hg, hb⟩ := D.lateral_real_remainder_majorant hr hA hz D.halfWidth_pos b k
   refine ⟨g, hg, T ^ k * (T + 2), by positivity, ?_⟩
-  filter_upwards [D.localData.index_tendsto.eventually hb, D.realWindow_geometry (by omega : 1 < r),
+  filter_upwards [hb, D.realWindow_geometry (by omega : 1 < r),
     ((largeScale_tendsto (by omega : 1 < r)).comp D.localData.index_tendsto).eventually
       (eventually_ge_atTop (1 : ℝ))] with n hn hgeo hR1
   let R := largeScale r (D.localData.index n)
@@ -90,27 +80,12 @@ theorem real_moment_remainder_with_abs (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz 
     dsimp only [f, M]
     rw [norm_mul, norm_pow]
     exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hw k) hp (norm_nonneg _) (by positivity)
-  obtain ⟨hfi, hbound, habs⟩ := Analytic.norm_integral_Iic_sub_window_le hal hlr hrd hM hcont hwindow htail
-  refine ⟨hfi, ?_, ?_⟩
+  obtain ⟨hfi, hbound, _⟩ := Analytic.norm_integral_Iic_sub_window_le hal hlr hrd hM hcont hwindow htail
+  refine ⟨hfi, ?_⟩
   · rw [Analytic.scaled_real_moment_window F hR k] at hbound
     change ‖lateralRealMoment r b A z (D.localData.index n) k - (R : ℂ) * D.realWindowMoment b k n‖ ≤
       M * (1 + 1 / 2 - -(R * T)) at hbound
     have hlen : 1 + 1 / 2 - -(R * T) ≤ (T + 2) * (1 + R) := by nlinarith
     exact hbound.trans ((mul_le_mul_of_nonneg_left hlen hM).trans_eq (by dsimp only [M, B]; ring))
-  · change D.outsideRealMomentNorm b k n ≤ M * (1 + 1 / 2 - -(R * T)) at habs
-    have hlen : 1 + 1 / 2 - -(R * T) ≤ (T + 2) * (1 + R) := by nlinarith
-    exact habs.trans ((mul_le_mul_of_nonneg_left hlen hM).trans_eq (by dsimp only [M, B]; ring))
-
-theorem real_moment_remainder (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z) (b k : ℕ) :
-    ∃ g > 0, ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop,
-      IntegrableOn (fun x : ℝ => ((x : ℂ) / (largeScale r (D.localData.index n) : ℂ)) ^ k *
-        signedKernel (-1) r b A z 0 (D.localData.index n) x) (Iic (1 / 2 : ℝ)) ∧
-      ‖lateralRealMoment r b A z (D.localData.index n) k -
-        (largeScale r (D.localData.index n) : ℂ) * D.realWindowMoment b k n‖ ≤
-        C * (1 + largeScale r (D.localData.index n)) * commonScale r b A z (D.localData.index n) *
-          Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r (D.localData.index n)) := by
-  obtain ⟨g, hg, C, hC, hb⟩ := D.real_moment_remainder_with_abs hr hA hz b k
-  exact ⟨g, hg, C, hC, hb.mono (fun _ hn => ⟨hn.1, hn.2.1⟩)⟩
-
 end LateralLocalData
 end ThisWork

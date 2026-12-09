@@ -13,7 +13,7 @@ open scoped Topology OnePoint
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} {j : ℤ} {ζ : ℂ} {δ : ℝ}
     {equation : ℕ → ℂ → OnePoint ℕ → ℂ}
-    {S : CompactSaddleFamily r A z j ζ δ equation} {v : ℂ} (D : S.LocalParabolicData v)
+    {S : CompactSaddleFamily r A z j ζ δ equation} {v curvature : ℂ} (D : S.LocalParabolicData v curvature)
 
 def offset : ℕ := D.shift + S.firstIndex
 
@@ -60,6 +60,36 @@ theorem eventually_normalizer_ne_zero (hr : 1 < r) (hv : v ≠ 0) {c : ℂ} (hc 
   exact div_ne_zero (mul_ne_zero hroot (Complex.ofReal_ne_zero.mpr
     (div_ne_zero (Real.rpow_pos_of_pos hR _).ne' hG)))
     (mul_ne_zero (mul_ne_zero hc (Complex.ofReal_ne_zero.mpr hR.ne')) hnK)
+
+/-- The reciprocal normalizer is the Gaussian coefficient in the original
+contour parameter. The positive rescaling of that parameter cancels. -/
+theorem inverse_normalizer_eq_gaussian {n : ℕ} (hR : 0 < largeScale r (D.index n))
+    (hv : v ≠ 0) {c : ℂ} (hc : c ≠ 0) {K : ℕ → ℂ} (hK : K n ≠ 0) :
+    (D.normalizer c K n)⁻¹ =
+      c * K n * v * (Real.sqrt (Real.pi * largeScale r (D.index n)) : ℂ) /
+        Neuschel.normalizedRoot 2 (S.phaseCoefficients 0 (n + D.shift : ℕ) * v ^ 2) := by
+  let B := S.phaseCoefficients 0 (n + D.shift : ℕ)
+  let R := largeScale r (D.index n)
+  have hB : B * v^2 ≠ 0 := mul_ne_zero (S.phaseCoefficients_zero_ne _) (pow_ne_zero _ hv)
+  have hs : (D.speed : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr D.speed_pos.ne'
+  have hroot : Neuschel.normalizedRoot 2 (B * v^2) ≠ 0 := Complex.exp_ne_zero _
+  have hQ : D.quadraticRoot n = Neuschel.normalizedRoot 2 (B * v^2) / v := by
+    simp only [quadraticRoot, Analytic.parameterShift_nat, Neuschel.leadingRoot]
+    change Neuschel.normalizedRoot 2 (B * ((D.speed : ℂ) * v)^2) / ((D.speed : ℂ) * v) = _
+    rw [show B * ((D.speed : ℂ) * v)^2 = (D.speed : ℂ)^2 * (B*v^2) by ring,
+      Neuschel.normalizedRoot_pos_scale (by decide) D.speed_pos hB]
+    field_simp
+  have hS : 0 < Real.sqrt R := Real.sqrt_pos.2 hR
+  have hSQ : (Real.sqrt R : ℂ)^2 = (R : ℂ) := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt hR.le]
+  rw [normalizer, inv_div, gaussianFactor, hQ, Real.Gamma_one_half_eq,
+    ← Real.sqrt_eq_rpow, Real.sqrt_mul Real.pi_pos.le, Complex.ofReal_mul, Complex.ofReal_div]
+  change c * (R : ℂ) * K n /
+      (Neuschel.normalizedRoot 2 (B*v^2) / v * ((Real.sqrt R : ℂ) / (Real.sqrt Real.pi : ℂ))) =
+      c * K n * v * ((Real.sqrt Real.pi : ℂ) * (Real.sqrt R : ℂ)) / Neuschel.normalizedRoot 2 (B*v^2)
+  rw [← hSQ]
+  field_simp [Complex.ofReal_ne_zero.mpr hS.ne',
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 Real.pi_pos).ne']
 
 theorem normalizer_norm {n : ℕ} (hR : 0 < largeScale r (D.index n)) (c : ℂ) (K : ℕ → ℂ) :
     ‖D.normalizer c K n‖ = ‖D.quadraticRoot n‖ * largeScale r (D.index n) ^ (1 / 2 : ℝ) /

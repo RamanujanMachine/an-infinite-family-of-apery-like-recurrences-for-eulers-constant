@@ -15,13 +15,13 @@ open scoped Topology
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} (D : LateralLocalData r A z)
 
 noncomputable def finiteCost (C E : ℝ) (n : ℕ) : ℝ :=
-  C * (1 + Real.log (D.localData.index n : ℝ)) + E * D.bankHeight n + D.bankCost n
+  C * (1 + Real.log (D.localData.index n : ℝ)) + E * D.bankHeight n + 2 * D.bankCost n
 
 theorem finiteCost_scaled_tendsto (hr : 3 ≤ r) (C E : ℝ) :
     Tendsto (fun n => D.finiteCost C E n / largeScale r (D.localData.index n)) atTop (𝓝 0) := by
   have ht := (((one_add_log_nat_scaled_tendsto hr).comp D.localData.index_tendsto).const_mul C).add
     ((((mesoscopicHeight_scaled_ratio (by omega : 1 < r)).comp D.localData.index_tendsto).const_mul E))
-  have ht' := ht.add (D.bankCost_scaled_tendsto (by omega))
+  have ht' := ht.add ((D.bankCost_scaled_tendsto (by omega)).const_mul 2)
   simp only [mul_zero, add_zero] at ht'
   convert ht' using 1
   ext n
@@ -83,80 +83,57 @@ theorem model_finite_real_bound (hr : 0 < r) (hA : ∀ i, 0 < A i) (hz : 0 < z) 
 theorem modelConnector_vanish (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (b k : ℕ) (v : ℕ → ℝ) (hv : ∀ᶠ n : ℕ in atTop, |v n| ≤ D.bankHeight n) :
     Tendsto (fun n => D.realNormalizer b n * D.modelConnector b k n (v n)) atTop (𝓝 0) := by
-  obtain ⟨B, hB, C, hC, hb⟩ := D.model_finite_real_bound (by omega : 0 < r) hA hz b
-  apply D.finite_integral_vanish hr hA hz b C 0 (B := (2 : ℝ)^(k+1) * B) (L := 1)
+  obtain ⟨B, hB, C, _, hb⟩ := D.model_finite_real_bound (by omega : 0 < r) hA hz b
+  apply D.finite_integral_vanish hr hA hz b C 0 (B := (2 : ℝ)^k * B) (L := 1)
     (by positivity) zero_le_one v (fun _ => 0)
   filter_upwards [hv, hb,
-    ((largeScale_tendsto (by omega : 1 < r)).comp D.localData.index_tendsto).eventually (eventually_ge_atTop (1 : ℝ)),
+    ((largeScale_tendsto (by omega : 1 < r)).comp D.localData.index_tendsto).eventually_ge_atTop (1 : ℝ),
     ((mesoscopicHeight_scaled_ratio (by omega : 1 < r)).comp D.localData.index_tendsto).eventually_lt_const
       (show (0 : ℝ) < 1 by norm_num)] with n hvn hn hR1 hh
   let R := largeScale r (D.localData.index n)
-  have hR1' : 1 ≤ R := hR1
-  have hR : 0 < R := zero_lt_one.trans_le hR1'
-  have hhR : D.bankHeight n ≤ R := (div_le_one hR).mp hh.le
-  have hs := (commonScale_pos hA hz b (D.localData.index n)).le
-  have hconst := hn (-1) (by norm_num)
-  have hsmall : ‖((-1 : ℂ) / (R : ℂ))‖ ^ k ≤ 1 := by
-    rw [norm_div, norm_neg, norm_one, Complex.norm_of_nonneg hR.le]
-    exact pow_le_one₀ (by positivity) ((div_le_one hR).mpr hR1')
-  refine ⟨?_, ?_⟩
-  · intro t htmem
-    have htabs : |t| ≤ |v n| := by
-      simpa only [zero_sub, abs_neg] using abs_sub_right_of_mem_uIcc (uIoc_subset_uIcc htmem)
-    have hp := norm_lateral_bank_power_le (by omega : 0 < r) hA b z (D.localData.index n) k hR
-      (u := -1) le_rfl (htabs.trans (hvn.trans (le_abs_self _))) (htabs.trans (hvn.trans hhR))
+  have hR : 0 < R := zero_lt_one.trans_le hR1
+  have hhR : D.bankHeight n ≤ R := ((div_lt_one hR).mp hh).le
+  have hr₂ : (2 : ℝ) ≤ r := by exact_mod_cast (show 2 ≤ r by omega)
+  have hh₀ := D.bankHeight_nonneg n
+  refine ⟨fun t ht => ?_, ?_⟩
+  · have htH : |t| ≤ D.bankHeight n :=
+      (by simpa only [zero_sub, abs_neg] using
+        abs_sub_right_of_mem_uIcc (uIoc_subset_uIcc ht) : |t| ≤ |v n|).trans hvn
+    let x : ℂ := ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I
+    have hpow : ‖x / (R : ℂ)‖ ≤ 2 := by
+      rw [norm_div, Complex.norm_of_nonneg hR.le, div_le_iff₀ hR]
+      dsimp only [x]
+      apply (norm_add_le _ _).trans
+      simp
+      have h₁ : 1 ≤ R := hR1
+      linarith [htH.trans hhR]
+    have hcost : (r : ℝ) * (t ^ 2 / 2 * (1 / (1 - 1/2)^2 + 1 / (1 - 1/2))) ≤ 2 * D.bankCost n := by
+      have hsq : t^2 ≤ D.bankHeight n ^ 2 := by
+        rw [← sq_abs t]
+        exact pow_le_pow_left₀ (abs_nonneg _) htH _
+      have hr₀ : 0 ≤ (r : ℝ) := Nat.cast_nonneg _
+      have hcoef : 3 * (r : ℝ) ≤ 2 * (2 * (r : ℝ) - 1) := by linarith
+      norm_num only [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num,
+        show 1 / ((1 / 2 : ℝ)^2) + 1 / (1 / 2) = 6 by norm_num]
+      rw [bankCost, abs_of_nonneg hh₀]
+      nlinarith only [mul_le_mul_of_nonneg_left hsq hr₀,
+        mul_le_mul_of_nonneg_right hcoef (sq_nonneg (D.bankHeight n)),
+        mul_nonneg (show 0 ≤ 2 * (r : ℝ) - 1 by linarith) hh₀]
+    have hV := norm_lateralKernel_vertical_product hA b (D.localData.index n) z
+      (v := t) (by norm_num : (1 / 2 : ℝ) < 1)
+    have hbase := hn (1 / 2) (by norm_num)
     rw [norm_mul, Complex.norm_I, one_mul]
-    change ‖D.bankIntegrand b k n t (-1)‖ ≤ _
-    calc
-      _ ≤ (2 : ℝ)^k * Real.exp (D.bankCost n) *
-          (‖signedKernel (-1) r b A z 0 (D.localData.index n) (-1)‖ +
-            ‖((-1 : ℂ) / (R : ℂ))^k * signedKernel (-1) r b A z 0 (D.localData.index n) (-1)‖) := by
-        simpa only [bankIntegrand, bankCost, Complex.ofReal_neg, Complex.ofReal_one] using hp
-      _ ≤ (2 : ℝ)^k * Real.exp (D.bankCost n) * (2 * ‖signedKernel (-1) r b A z 0 (D.localData.index n) (-1)‖) := by
-        rw [norm_mul, norm_pow]
-        gcongr
-        nlinarith [norm_nonneg (signedKernel (-1) r b A z 0 (D.localData.index n) (-1))]
-      _ ≤ (2 : ℝ)^k * Real.exp (D.bankCost n) *
-          (2 * (B * commonScale r b A z (D.localData.index n) * Real.exp (C * (1 + Real.log (D.localData.index n : ℝ)))) ) := by
-        gcongr
-        simpa only [Complex.ofReal_neg, Complex.ofReal_one] using hconst
-      _ = _ := by dsimp only [finiteCost]; rw [zero_mul, add_zero, Real.exp_add, pow_succ]; ring
-  · rw [zero_sub, abs_neg, one_mul]
-    linarith
-
-theorem realFiniteSegment_vanish (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
-    (b k : ℕ) :
-    Tendsto (fun n => D.realNormalizer b n * ∫ u in (-1 : ℝ)..(1 / 2 : ℝ),
-      ((u : ℂ) / (largeScale r (D.localData.index n) : ℂ))^k * signedKernel (-1) r b A z 0 (D.localData.index n) u)
-      atTop (𝓝 0) := by
-  obtain ⟨B, hB, C, hC, hb⟩ := D.model_finite_real_bound (by omega : 0 < r) hA hz b
-  apply D.finite_integral_vanish hr hA hz b C 0 (L := 2) hB (by norm_num)
-  filter_upwards [hb, ((largeScale_tendsto (by omega : 1 < r)).comp D.localData.index_tendsto).eventually
-    (eventually_ge_atTop (1 : ℝ))] with n hn hR
-  have hRp : 0 < largeScale r (D.localData.index n) := zero_lt_one.trans_le hR
-  have hcost : 0 ≤ D.bankCost n := by
-    have hrR : (1 : ℝ) ≤ r := by exact_mod_cast (show 1 ≤ r by omega)
-    dsimp only [bankCost]
-    exact mul_nonneg (by linarith) (by positivity)
-  constructor
-  · intro u hu
-    have hu' : u ∈ Icc (-1 : ℝ) (1 / 2) := by
-      have h := uIoc_subset_uIcc hu
-      rwa [uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1 / 2)] at h
-    have hweight : ‖(u : ℂ) / (largeScale r (D.localData.index n) : ℂ)‖^k ≤ 1 := by
-      apply pow_le_one₀ (norm_nonneg _)
-      rw [norm_div, Complex.norm_real, Real.norm_eq_abs, Complex.norm_of_nonneg hRp.le]
-      apply (div_le_one hRp).mpr
-      exact (abs_le.mpr ⟨hu'.1, by linarith [hu'.2]⟩ : |u| ≤ 1).trans hR
+    change ‖(x / (R : ℂ))^k * signedKernel (-1) r b A z 0 (D.localData.index n) x‖ ≤ _
     rw [norm_mul, norm_pow]
     calc
-      _ ≤ ‖signedKernel (-1) r b A z 0 (D.localData.index n) u‖ := mul_le_of_le_one_left (norm_nonneg _) hweight
-      _ ≤ B * commonScale r b A z (D.localData.index n) * Real.exp (C * (1 + Real.log (D.localData.index n : ℝ))) := hn u hu'
-      _ ≤ _ := by
-        apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (mul_nonneg hB (commonScale_pos hA hz b _).le)
-        dsimp only [finiteCost]
-        linarith
-  · norm_num only [sub_neg_eq_add] 
-    nlinarith
+      _ ≤ (2 : ℝ)^k *
+          ((B * commonScale r b A z (D.localData.index n) *
+            Real.exp (C * (1 + Real.log (D.localData.index n : ℝ)))) *
+              Real.exp (2 * D.bankCost n)) := by
+        apply mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hpow k) _ (norm_nonneg _) (by positivity)
+        exact hV.trans (mul_le_mul hbase (Real.exp_le_exp.mpr hcost) (Real.exp_nonneg _)
+          (by positivity [commonScale_pos hA hz b (D.localData.index n)]))
+      _ = _ := by dsimp only [finiteCost]; rw [zero_mul, add_zero, Real.exp_add]; ring
+  · simpa only [zero_sub, abs_neg, one_mul] using (hvn.trans hhR).trans (le_add_of_nonneg_left zero_le_one)
 
 end ThisWork.LateralLocalData

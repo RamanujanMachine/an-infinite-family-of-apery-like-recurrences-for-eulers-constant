@@ -13,7 +13,7 @@ open scoped Topology OnePoint
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} {j : ℤ} {ζ : ℂ} {δ : ℝ}
     {equation : ℕ → ℂ → OnePoint ℕ → ℂ}
 
-structure LocalParabolicData (S : CompactSaddleFamily r A z j ζ δ equation) (v : ℂ) where
+structure LocalParabolicData (S : CompactSaddleFamily r A z j ζ δ equation) (v : ℂ) (c : ℂ := 1) where
   shift : ℕ
   speed : ℝ
   speed_pos : 0 < speed
@@ -21,15 +21,15 @@ structure LocalParabolicData (S : CompactSaddleFamily r A z j ζ δ equation) (v
   positive : Neuschel.LocalContourModel 2 0 ((speed : ℂ) * v)
     (fun q => S.phaseCoefficients 0 (Analytic.parameterShift shift q))
     (fun t q => S.phase t (Analytic.parameterShift shift q)) (ball 0 (δ / 2))
-    (fun u : ℝ => quadraticArc v ((u : ℂ) * (speed : ℂ)))
+    (fun u : ℝ => quadraticArc v ((u : ℂ) * (speed : ℂ)) c)
   negative : Neuschel.LocalContourModel 2 0 (-((speed : ℂ) * v))
     (fun q => S.phaseCoefficients 0 (Analytic.parameterShift shift q))
     (fun t q => S.phase t (Analytic.parameterShift shift q)) (ball 0 (δ / 2))
-    (fun u : ℝ => quadraticArc v ((u : ℂ) * (-speed : ℂ)))
+    (fun u : ℝ => quadraticArc v ((u : ℂ) * (-speed : ℂ)) c)
 
 theorem exists_localParabolicData (S : CompactSaddleFamily r A z j ζ δ equation) {v : ℂ}
-    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) : Nonempty (S.LocalParabolicData v) := by
-  obtain ⟨N, d, hd, hdsmall, hmodels⟩ := S.exists_local_parabolic_models hpos
+    (hpos : 0 < (S.phaseCoefficients 0 ∞ * v ^ 2).re) (c : ℂ := 1) : Nonempty (S.LocalParabolicData v c) := by
+  obtain ⟨N, d, hd, hdsmall, hmodels⟩ := S.exists_local_parabolic_models hpos c
   have hp := hmodels 1 (Or.inl rfl)
   have hm := hmodels (-1) (Or.inr rfl)
   simp only [one_mul] at hp
@@ -53,13 +53,13 @@ theorem differentiableOn_momentAmplitude (S : CompactSaddleFamily r A z j ζ δ 
 
 namespace LocalParabolicData
 
-variable {S : CompactSaddleFamily r A z j ζ δ equation} {v : ℂ} (D : S.LocalParabolicData v)
+variable {S : CompactSaddleFamily r A z j ζ δ equation} {v c : ℂ} (D : S.LocalParabolicData v c)
 
 noncomputable def halfMoment (R : ℝ) (k : ℕ) (q : OnePoint ℕ) (d cutoff : ℝ) : ℂ :=
-  ∫ u in 0..cutoff, ((d : ℂ) * (v - 2 * ((u : ℂ) * (d : ℂ)))) *
-    (Complex.exp (-(R : ℂ) * S.phase (quadraticArc v ((u : ℂ) * (d : ℂ)))
+  ∫ u in 0..cutoff, ((d : ℂ) * (v - c * (2 * ((u : ℂ) * (d : ℂ))))) *
+    (Complex.exp (-(R : ℂ) * S.phase (quadraticArc v ((u : ℂ) * (d : ℂ)) c)
       (Analytic.parameterShift D.shift q)) *
-      S.momentAmplitude D.shift k (quadraticArc v ((u : ℂ) * (d : ℂ))) q)
+      S.momentAmplitude D.shift k (quadraticArc v ((u : ℂ) * (d : ℂ)) c) q)
 
 noncomputable def localMoment (R : ℝ) (k : ℕ) (q : OnePoint ℕ) : ℂ :=
   D.halfMoment R k q D.speed D.positive.cutoff -
@@ -74,21 +74,21 @@ theorem local_moment_leading_estimate (hv : v ≠ 0) (k : ℕ) :
   have hvel : (D.speed : ℂ) * v ≠ 0 :=
     mul_ne_zero (Complex.ofReal_ne_zero.mpr D.speed_pos.ne') hv
   obtain ⟨Cp, hCp, hp⟩ := D.positive.quadratic_curve_leading_estimate
-    (velocity := fun u => (D.speed : ℂ) * (v - 2 * ((u : ℂ) * (D.speed : ℂ)))) isOpen_ball
+    (velocity := fun u => (D.speed : ℂ) * (v - c * (2 * ((u : ℂ) * (D.speed : ℂ))))) isOpen_ball
     (mem_ball_self (half_pos S.radius_pos)) hvel
     (fun q => S.differentiableOn_phase (Analytic.parameterShift D.shift q))
     (S.continuous_momentAmplitude D.shift k).continuousOn
     (fun q => S.differentiableOn_momentAmplitude D.shift k q _)
     (by simp) (by unfold quadraticArc; fun_prop) (by fun_prop)
-    (fun u _ => hasDerivAt_scaled_quadraticArc v D.speed u)
+    (fun u _ => hasDerivAt_scaled_quadraticArc v D.speed u c)
   obtain ⟨Cm, hCm, hm⟩ := D.negative.quadratic_curve_leading_estimate
-    (velocity := fun u => (-D.speed : ℂ) * (v - 2 * ((u : ℂ) * (-D.speed : ℂ)))) isOpen_ball
+    (velocity := fun u => (-D.speed : ℂ) * (v - c * (2 * ((u : ℂ) * (-D.speed : ℂ))))) isOpen_ball
     (mem_ball_self (half_pos S.radius_pos)) (neg_ne_zero.mpr hvel)
     (fun q => S.differentiableOn_phase (Analytic.parameterShift D.shift q))
     (S.continuous_momentAmplitude D.shift k).continuousOn
     (fun q => S.differentiableOn_momentAmplitude D.shift k q _)
     (by simp) (by unfold quadraticArc; fun_prop) (by fun_prop)
-    (fun u _ => by simpa only [Complex.ofReal_neg] using hasDerivAt_scaled_quadraticArc v (-D.speed) u)
+    (fun u _ => by simpa only [Complex.ofReal_neg] using hasDerivAt_scaled_quadraticArc v (-D.speed) u c)
   refine ⟨Cp + Cm, add_nonneg hCp hCm, ?_⟩
   filter_upwards [hp, hm] with R hpR hmR q
   have hplus := hpR q

@@ -4,6 +4,12 @@ import Lean.Util.CollectAxioms
 
 #print axioms Neuschel.neuschel_theorem_3_1_published
 #print axioms ThisWork.asymptotic_extraction
+#print axioms ThisWork.paper_saddle_asymptotics
+#print axioms ThisWork.paperMomentTransform_entry
+#print axioms ThisWork.paperMomentTransform_norm_bounds
+#print axioms ThisWork.CompactSaddleFamily.LocalParabolicData.inverse_normalizer_eq_gaussian
+#print axioms ThisWork.Analytic.log_norm_Gamma_vertical_ratio_le
+#print axioms ThisWork.LateralLocalData.normalized_mesoscopic_real_remainder_tendsto
 #print axioms ThisWork.TStar.asymptotic_extraction
 #print axioms ThisWork.branch_combination_separationBound
 #print axioms ThisWork.equalSlope_mellinBarnes_asymptotics
@@ -41,6 +47,12 @@ run_elab do
   let env ← getEnv
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let required := #[``Neuschel.neuschel_theorem_3_1_published,
+    ``ThisWork.paper_saddle_asymptotics,
+    ``ThisWork.paperMomentTransform_entry,
+    ``ThisWork.paperMomentTransform_norm_bounds,
+    ``ThisWork.CompactSaddleFamily.LocalParabolicData.inverse_normalizer_eq_gaussian,
+    ``ThisWork.Analytic.log_norm_Gamma_vertical_ratio_le,
+    ``ThisWork.LateralLocalData.normalized_mesoscopic_real_remainder_tendsto,
     ``ThisWork.asymptotic_extraction, ``ThisWork.TStar.asymptotic_extraction,
     ``ThisWork.paperIntegral_apply, ``ThisWork.paperRho_eq_exp,
     ``ThisWork.paperBranchKernel_eq_kernel, ``ThisWork.branchLabel_paperIndex,

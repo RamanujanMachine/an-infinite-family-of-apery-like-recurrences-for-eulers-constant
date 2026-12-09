@@ -19,7 +19,7 @@ noncomputable def bankMultiplier (v u : ℝ) : ℂ :=
   ((1 - lateralVariable ((u : ℂ) + (v : ℂ) * Complex.I))⁻¹)^r
 
 noncomputable def periodicBankMoment (b k n : ℕ) (v : ℝ) : ℂ :=
-  ∫ u in Iic (-1 : ℝ), D.bankIntegrand b k n v u * bankMultiplier (r := r) v u
+  ∫ u in Iic (1 / 2 : ℝ), D.bankIntegrand b k n v u * bankMultiplier (r := r) v u
 
 theorem bankMultiplier_continuous {v : ℝ} (hv : v ≠ 0) :
     Continuous (bankMultiplier (r := r) v) := by
@@ -45,7 +45,7 @@ theorem normalized_periodic_bank_error (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz 
   filter_upwards [D.bankIntegrand_integrable hr hA hz b k, hmass, herr, hv] with n hni hm he hvn
   have hfi := hni (v n) hvn
   have hmi : AEStronglyMeasurable (bankMultiplier (r := r) (v n))
-      (volume.restrict (Iic (-1 : ℝ))) :=
+      (volume.restrict (Iic (1 / 2 : ℝ))) :=
     (show Measurable (bankMultiplier (r := r) (v n)) by unfold bankMultiplier lateralVariable; fun_prop).aestronglyMeasurable
   have hbound (u : ℝ) : ‖bankMultiplier (r := r) (v n) u‖ ≤ ε n + ‖c‖ := by
     have ht := norm_add_le (bankMultiplier (r := r) (v n) u - c) c

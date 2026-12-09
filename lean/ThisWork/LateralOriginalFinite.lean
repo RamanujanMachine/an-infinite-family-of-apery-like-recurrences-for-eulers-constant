@@ -13,11 +13,6 @@ open scoped Topology
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} (D : LateralLocalData r A z)
 
-noncomputable def originalBankSegment (b k : ℕ) (j : ℤ) (n : ℕ) (v : ℝ) : ℂ :=
-  ∫ u in (-1 : ℝ)..(1 / 2 : ℝ),
-    ((((u : ℂ) + (v : ℂ) * Complex.I) / (largeScale r (D.localData.index n) : ℂ))^k *
-      kernel r b A z j (D.localData.index n) ((u : ℂ) + (v : ℂ) * Complex.I))
-
 noncomputable def originalConnector (b k : ℕ) (j : ℤ) (n : ℕ) : ℂ :=
   ∫ v in (-D.bankHeight n)..D.bankHeight n,
     Complex.I * (((((1 / 2 : ℝ) : ℂ) + (v : ℂ) * Complex.I) / (largeScale r (D.localData.index n) : ℂ))^k *
@@ -53,27 +48,6 @@ theorem originalFiniteIntegral_vanish (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz :
       apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (mul_nonneg hB (commonScale_pos hA hz b _).le)
       dsimp only [finiteCost]
       nlinarith [mul_le_mul_of_nonneg_left him hE]
-
-theorem originalBankSegment_vanish (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
-    (b k : ℕ) (j : ℤ) (v : ℕ → ℝ)
-    (hv : ∀ᶠ n : ℕ in atTop, 1 ≤ |v n| ∧ |v n| ≤ D.bankHeight n) :
-    Tendsto (fun n => D.realNormalizer b n * D.originalBankSegment b k j n (v n)) atTop (𝓝 0) := by
-  suffices h : Tendsto (fun n => D.realNormalizer b n * ∫ u in (-1 : ℝ)..(1 / 2 : ℝ),
-      (1 : ℂ) * ((((u : ℂ) + (v n : ℂ) * Complex.I) / (largeScale r (D.localData.index n) : ℂ))^k *
-        kernel r b A z j (D.localData.index n) ((u : ℂ) + (v n : ℂ) * Complex.I))) atTop (𝓝 0) by
-    simpa only [one_mul, originalBankSegment] using h
-  apply D.originalFiniteIntegral_vanish hr hA hz b k j (L := 2) (by norm_num)
-    (fun _ => -1) (fun _ => 1 / 2) (fun n u => (u : ℂ) + (v n : ℂ) * Complex.I) (fun _ _ => 1)
-  filter_upwards [hv] with n hn
-  constructor
-  · intro t ht
-    have ht' : t ∈ Icc (-1 : ℝ) (1 / 2) := by
-      have ht' := uIoc_subset_uIcc ht
-      rwa [uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1 / 2)] at ht'
-    simpa using And.intro ht' (And.intro (Or.inl hn.1) (And.intro hn.2 (show ‖(1 : ℂ)‖ ≤ 1 by simp)))
-  · have hR : 0 ≤ largeScale r (D.localData.index n) := Real.rpow_nonneg (Nat.cast_nonneg _) _
-    norm_num only
-    nlinarith
 
 theorem originalConnector_vanish (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (b k : ℕ) (j : ℤ) :

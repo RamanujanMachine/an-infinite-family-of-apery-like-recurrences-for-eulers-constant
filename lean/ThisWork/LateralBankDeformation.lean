@@ -31,7 +31,7 @@ namespace LateralLocalData
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} (D : LateralLocalData r A z)
 
 noncomputable def modelConnector (b k n : ℕ) (v : ℝ) : ℂ :=
-  ∫ t in v..0, Complex.I * D.bankIntegrand b k n t (-1)
+  ∫ t in v..0, Complex.I * D.bankIntegrand b k n t (1 / 2)
 
 theorem bankMoment_deformation (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (b k : ℕ) :

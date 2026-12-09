@@ -63,37 +63,4 @@ theorem realNormalizer_absorbs_subleading (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (
   have hs := (commonScale_pos hA hz b (D.localData.index n)).le
   positivity
 
-theorem outsideRealMomentNorm_nonneg (b k n : ℕ) : 0 ≤ D.outsideRealMomentNorm b k n := by
-  classical
-  dsimp only [outsideRealMomentNorm]
-  apply integral_nonneg
-  intro x
-  dsimp only [Set.indicator]
-  split_ifs
-  · exact norm_nonneg _
-  · exact le_rfl
-
-theorem normalized_outside_real_mass_vanish (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
-    (b k : ℕ) (E : ℕ → ℝ)
-    (hE : Tendsto (fun n => E n / largeScale r (D.localData.index n)) atTop (𝓝 0)) :
-    Tendsto (fun n => ‖D.realNormalizer b n‖ * Real.exp (E n) * D.outsideRealMomentNorm b k n)
-      atTop (𝓝 0) := by
-  obtain ⟨g, hg, C, hC, hb⟩ := D.real_moment_remainder_with_abs hr hA hz b k
-  have ht := D.realNormalizer_absorbs_subleading hr hA hz b hg E hE
-  have hbound : ∀ᶠ n : ℕ in atTop,
-      ‖D.realNormalizer b n‖ * Real.exp (E n) * D.outsideRealMomentNorm b k n ≤
-      C * (‖D.realNormalizer b n‖ * (1 + largeScale r (D.localData.index n)) *
-        commonScale r b A z (D.localData.index n) *
-        Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r (D.localData.index n) + E n)) := by
-    filter_upwards [hb] with n hn
-    calc
-      _ ≤ (‖D.realNormalizer b n‖ * Real.exp (E n)) *
-          (C * (1 + largeScale r (D.localData.index n)) * commonScale r b A z (D.localData.index n) *
-            Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r (D.localData.index n))) :=
-        mul_le_mul_of_nonneg_left hn.2.2 (by positivity)
-      _ = _ := by rw [Real.exp_add]; ring
-  apply squeeze_zero' (Eventually.of_forall (fun n => mul_nonneg (by positivity)
-    (D.outsideRealMomentNorm_nonneg b k n))) hbound
-  simpa only [mul_zero] using ht.const_mul C
-
 end ThisWork.LateralLocalData

@@ -1,10 +1,9 @@
 module
 
-public import ThisWork.MesoscopicKernelBounds
+public import ThisWork.LateralVerticalBounds
 public import ThisWork.ShiftedMomentBounds
 
-/-! Absolute bank comparisons: a coarse global bound and a sharp uniform
-bound on the negative saddle window. -/
+/-! A coarse left-bank moment bound for closing the distant connector. -/
 
 @[expose] public section
 namespace ThisWork
@@ -18,14 +17,24 @@ theorem norm_lateralKernel_vertical_le {r : ℕ} (hr : 0 < r)
     ‖signedKernel (-1) r b A z 0 n ((u : ℂ) + (v : ℂ) * Complex.I)‖ ≤
       ‖signedKernel (-1) r b A z 0 n u‖ * Real.exp
         ((2 * (r : ℝ) - 1) * ((|v| ^ 2 + 2 * |v|) / (1 - u))) := by
-  have hb := (abs_le.mp (log_norm_lateralKernel_vertical hr hA b z n (v := v) hu)).2
-  have hreal : 0 < ‖signedKernel (-1) r b A z 0 n u‖ := norm_pos_iff.mpr
-    (lateralKernel_ne_zero_of_re_lt_one hA b z n (by change u < 1; linarith))
-  calc
-    _ ≤ Real.exp (Real.log ‖signedKernel (-1) r b A z 0 n ((u : ℂ) + (v : ℂ) * Complex.I)‖) := Real.le_exp_log _
-    _ ≤ Real.exp (Real.log ‖signedKernel (-1) r b A z 0 n u‖ +
-        (2 * (r : ℝ) - 1) * ((|v| ^ 2 + 2 * |v|) / (1 - u))) := Real.exp_le_exp.mpr (by linarith)
-    _ = _ := by rw [Real.exp_add, Real.exp_log hreal]
+  apply (norm_lateralKernel_vertical_product hA b n z (by linarith : u < 1)).trans
+  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+  apply Real.exp_le_exp.mpr
+  have hd : 1 ≤ 1 - u := by linarith
+  have hp : 0 < 1 - u := by linarith
+  have hpow : 1 / (1 - u)^2 ≤ 1 / (1 - u) :=
+    one_div_le_one_div_of_le hp (by nlinarith)
+  have hsq : v ^ 2 = |v| ^ 2 := (sq_abs v).symm
+  have h₁ : (r : ℝ) * (v ^ 2 / 2 * (1 / (1 - u) ^ 2 + 1 / (1 - u))) ≤
+      (r : ℝ) * (|v| ^ 2 / (1 - u)) := by
+    rw [hsq]
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+    rw [div_eq_mul_one_div (|v| ^ 2) (1 - u)]
+    nlinarith [mul_le_mul_of_nonneg_left hpow (sq_nonneg |v|)]
+  refine h₁.trans ?_
+  have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
+  exact mul_le_mul (by linarith) (div_le_div_of_nonneg_right (le_add_of_nonneg_right (by positivity)) hp.le)
+    (by positivity) (by linarith)
 
 theorem norm_lateralKernel_bank_le {r : ℕ} (hr : 0 < r)
     {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) (n : ℕ)
@@ -56,23 +65,5 @@ theorem norm_lateral_bank_power_le {r : ℕ} (hr : 0 < r)
     (norm_lateralKernel_bank_le hr hA b z n hu hv) (norm_nonneg _) (by positivity)).trans_eq
   rw [norm_mul, norm_pow]
   ring
-
-theorem eventually_lateralKernel_mesoscopic_near {r : ℕ} (hr : 1 < r)
-    {A : Fin (r - 1) → ℝ} (hA : ∀ i, 0 < A i) (b : ℕ) (z : ℝ) {κ : ℝ} (hκ : 0 < κ) :
-    ∀ᶠ n : ℕ in atTop, ∀ u v : ℝ, u ≤ -κ * largeScale r n → |v| ≤ mesoscopicHeight r n →
-      ‖signedKernel (-1) r b A z 0 n ((u : ℂ) + (v : ℂ) * Complex.I)‖ ≤
-        2 * ‖signedKernel (-1) r b A z 0 n u‖ := by
-  have ht := (mesoscopicHeight_vertical_cost hr).const_mul ((2 * (r : ℝ) - 1) / κ)
-  have hsmall := ht.eventually_lt_const (by simpa only [mul_zero] using Real.log_pos (by norm_num : (1 : ℝ) < 2))
-  filter_upwards [mesoscopic_lateral_vertical_bound hr hA b z hκ, hsmall] with n hn hs u v hu hv
-  have h := (abs_le.mp (hn u v hu hv)).2
-  have hR : 0 ≤ largeScale r n := Real.rpow_nonneg (Nat.cast_nonneg n) _
-  have hreal : 0 < ‖signedKernel (-1) r b A z 0 n u‖ := norm_pos_iff.mpr
-    (lateralKernel_ne_zero_of_re_lt_one hA b z n (by change u < 1; nlinarith))
-  calc
-    _ ≤ Real.exp (Real.log ‖signedKernel (-1) r b A z 0 n ((u : ℂ) + (v : ℂ) * Complex.I)‖) := Real.le_exp_log _
-    _ ≤ Real.exp (Real.log ‖signedKernel (-1) r b A z 0 n u‖ + Real.log 2) :=
-      Real.exp_le_exp.mpr (by linarith)
-    _ = _ := by rw [Real.exp_add, Real.exp_log hreal, Real.exp_log (by norm_num : (0 : ℝ) < 2), mul_comm]
 
 end ThisWork

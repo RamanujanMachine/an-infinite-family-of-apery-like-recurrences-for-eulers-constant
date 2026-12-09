@@ -18,7 +18,7 @@ structure LateralLocalData (r : ℕ) (A : Fin (r - 1) → ℝ) (z : ℝ) where
   disk_left : ball (-(saddleScale r A z : ℂ)) radius ⊆ {s : ℂ | s.re < 0}
   family : CompactSaddleFamily r A z (r / 2) (-(saddleScale r A z : ℂ)) radius
     (parameterEquation (-1) r A z 0)
-  localData : family.LocalParabolicData 1
+  localData : family.LocalParabolicData 1 0
 
 theorem exists_lateralLocalData {r : ℕ} (hr : 3 ≤ r) {A : Fin (r - 1) → ℝ} {z : ℝ}
     (hA : ∀ i, 0 < A i) (hz : 0 < z) : Nonempty (LateralLocalData r A z) := by
@@ -37,7 +37,7 @@ theorem exists_lateralLocalData {r : ℕ} (hr : 3 ≤ r) {A : Fin (r - 1) → �
     rw [he]
     simp only [one_pow, mul_one, Complex.ofReal_re]
     exact div_pos (Nat.cast_pos.mpr (by omega)) (mul_pos (by norm_num) hc)
-  obtain ⟨D⟩ := S.exists_localParabolicData hpositive
+  obtain ⟨D⟩ := S.exists_localParabolicData hpositive 0
   exact ⟨⟨δ, hleft, S, D⟩⟩
 
 namespace LateralLocalData

@@ -104,7 +104,7 @@ normalization, deindexing, and scalar growth are assembled once. -/
 private theorem saddle_asymptotics_of_model {r : ℕ} (hr : 3 ≤ r)
     {A : Fin (r - 1) → ℝ} {z : ℝ} {j label : ℤ} {ζ : ℂ} {δ : ℝ}
     {equation : ℕ → ℂ → OnePoint ℕ → ℂ} {S : CompactSaddleFamily r A z label ζ δ equation}
-    {v : ℂ} (D : S.LocalParabolicData v) (hv : v ≠ 0) {c : ℂ} (hc : c ≠ 0)
+    {v curvature : ℂ} (D : S.LocalParabolicData v curvature) (hv : v ≠ 0) {c : ℂ} (hc : c ≠ 0)
     {K : ℕ → ℂ} (hK : ∀ᶠ n : ℕ in atTop, K n ≠ 0)
     (hgrowth : ∃ C ≥ 0, ∀ᶠ n : ℕ in atTop,
       |Real.log ‖K n‖ - Real.log (commonScale r 0 A z (D.index n)) -

@@ -15,7 +15,7 @@ open scoped Topology OnePoint
 
 variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} {j : ℤ} {ζ : ℂ} {δ : ℝ}
     {equation : ℕ → ℂ → OnePoint ℕ → ℂ}
-    {S : CompactSaddleFamily r A z j ζ δ equation} {v : ℂ} (D : S.LocalParabolicData v)
+    {S : CompactSaddleFamily r A z j ζ δ equation} {v curvature : ℂ} (D : S.LocalParabolicData v curvature)
 
 theorem normalizer_inverse_growth (hr : 3 ≤ r) (hv : v ≠ 0) {c : ℂ} (hc : c ≠ 0)
     {K : ℕ → ℂ} (hK : ∀ᶠ n : ℕ in atTop, K n ≠ 0) (scale : ℕ → ℝ) (rate : ℝ)

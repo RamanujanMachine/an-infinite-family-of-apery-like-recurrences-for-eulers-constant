@@ -1,91 +1,93 @@
 module
 
-public import ThisWork.LateralPhaseSeparation
+public import ThisWork.LateralFullBankBounds
+public import ThisWork.LateralSaddleGrowth
 public import ThisWork.LateralTailBounds
-public import ThisWork.CompactKernelBounds
-public import ThisWork.ErrorScale
 
-/-! A global real-contour majorant outside any fixed saddle window.
-The small unscaled segment and the far tail are both included. -/
+/-! A fixed scaled distance from the real saddle gives an exponential gap,
+including the bounded end of the unscaled contour. -/
 
 @[expose] public section
-namespace ThisWork
+namespace ThisWork.LateralLocalData
 
 open Set Filter Metric
 open scoped Topology
 
-theorem lateral_real_remainder_majorant {r : ℕ} (hr : 3 ≤ r)
-    {A : Fin (r - 1) → ℝ} {z h : ℝ} (hA : ∀ i, 0 < A i) (hz : 0 < z)
-    (hh : 0 < h) (b k : ℕ) :
-    ∃ T ≥ 1, saddleScale r A z + h + 1 ≤ T ∧ ∃ g > 0, ∀ᶠ n : ℕ in atTop,
-      (∀ x : ℝ, -(largeScale r n * T) ≤ x → x ≤ 1 / 2 →
-        h ≤ |x / largeScale r n + saddleScale r A z| →
-        ‖signedKernel (-1) r b A z 0 n x‖ ≤ commonScale r b A z n *
-          Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r n)) ∧
-      (∀ t : ℝ, T ≤ t → ‖signedKernel (-1) r b A z 0 n (-(largeScale r n : ℂ) * (t : ℂ))‖ ≤
-        ‖signedKernel (-1) r b A z 0 n (-(largeScale r n : ℂ) * (T : ℂ))‖ *
-          Real.exp (-((k : ℝ) + 1) * largeScale r n * (t - T))) := by
-  let c := saddleScale r A z
-  have hc : 0 < c := saddleScale_pos hA hz
-  have hrc : 0 < (r : ℝ) * c := mul_pos (Nat.cast_pos.mpr (by omega)) hc
-  obtain ⟨T₀, hT₀, htail⟩ := uniform_lateral_real_tail_decay hr hA b z ((k : ℝ) + 1)
-  let T := max T₀ (c + h + 1)
-  have hT : 1 ≤ T := hT₀.trans (le_max_left _ _)
-  obtain ⟨g₀, hg₀, hgap⟩ := uniform_lateralKernel_phase_gap hr hA hz
-    (lt_of_lt_of_le zero_lt_one hT) hh b
-  let K : Set ℂ := closedBall 0 3 ∩ {s : ℂ | s.re ≤ 1 / 2}
-  have hK : IsCompact K := (isCompact_closedBall 0 3).inter_right
-    (isClosed_le Complex.continuous_re continuous_const)
-  obtain ⟨B, hB, C, hC, hcompact⟩ := uniform_lateralKernel_fixed_compact_bound (by omega : 0 < r)
-    hA hz b hK (fun s hs => lt_of_le_of_lt hs.2 (by norm_num))
-  let E := B + C * (2 * ((r : ℝ) + 1))
-  have hsmall := eventually_exp_errorScale_le (by omega : 0 < r) (half_pos hrc) E 0
-  let g := min g₀ (((r : ℝ) * c) / 2)
-  have hg : 0 < g := lt_min hg₀ (half_pos hrc)
-  refine ⟨T, hT, le_max_right _ _, g, hg, ?_⟩
-  filter_upwards [hgap, htail, hcompact, hsmall, eventually_ge_atTop (1 : ℕ),
-    (largeScale_tendsto (by omega : 1 < r)).eventually (eventually_ge_atTop (1 : ℝ))]
-    with n hnG hnT hnK hnE hn1 hR1
-  have hR : 0 < largeScale r n := zero_lt_one.trans_le hR1
-  refine ⟨fun x hx hxR hdist => ?_, fun t ht => hnT T (le_max_left _ _) t ht⟩
-  by_cases hx2 : x ≤ -2
-  · let t := -x / largeScale r n
-    have ht : 0 < t := div_pos (by linarith) hR
-    have htT : t ≤ T := (div_le_iff₀ hR).mpr (by nlinarith)
-    have hRt : 2 ≤ largeScale r n * t := by dsimp only [t]; rw [mul_div_cancel₀ _ hR.ne']; linarith
-    have hdt : h ≤ |t - c| := by
-      have he : t - c = -(x / largeScale r n + c) := by dsimp only [t]; ring
-      rw [he, abs_neg]
-      exact hdist
-    have hp := hnG t ht htT hRt hdt
-    have he : -(largeScale r n : ℂ) * (t : ℂ) = (x : ℂ) := by
-      dsimp only [t]
-      push_cast
-      field_simp [Complex.ofReal_ne_zero.mpr hR.ne']
-    rw [he] at hp
-    exact hp.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
-      (mul_le_mul_of_nonneg_right (by linarith [min_le_left g₀ (((r : ℝ) * c) / 2)] :
-        (r : ℝ) * c - g₀ ≤ (r : ℝ) * c - g) hR.le))
-      (commonScale_pos hA hz b n).le)
-  · have hxK : (x : ℂ) ∈ K := by
-      constructor
-      · simp only [mem_closedBall, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]
-        exact abs_le.mpr ⟨by linarith, by linarith⟩
-      · exact hxR
-    have hp := hnK x hxK
-    have hpoly := polynomial_le_exp_errorScale hr hn1 hB hC
-    have he : Real.exp (E * (largeScale r n * smallParameter r n)) ≤
-        Real.exp ((((r : ℝ) * c) - g) * largeScale r n) := by
-      have h := hnE
-      simp only [zero_mul, sub_zero] at h
-      exact h.trans (Real.exp_le_exp.mpr (by
-        nlinarith [min_le_right g₀ (((r : ℝ) * c) / 2)]))
-    calc
-      _ ≤ (B * Real.exp (C * (1 + Real.log (n : ℝ)) )) * commonScale r b A z n := by
-        convert hp using 1; ring
-      _ ≤ Real.exp (E * (largeScale r n * smallParameter r n)) * commonScale r b A z n :=
-        mul_le_mul_of_nonneg_right hpoly (commonScale_pos hA hz b n).le
-      _ ≤ _ := by
-        simpa only [mul_comm] using mul_le_mul_of_nonneg_right he (commonScale_pos hA hz b n).le
+variable {r : ℕ} {A : Fin (r - 1) → ℝ} {z : ℝ} (D : LateralLocalData r A z)
 
-end ThisWork
+theorem lateral_real_remainder_majorant (hr : 3 ≤ r)
+    (hA : ∀ i, 0 < A i) (hz : 0 < z) {h : ℝ} (hh : 0 < h) (b k : ℕ) :
+    ∃ T ≥ 1, saddleScale r A z + h + 1 ≤ T ∧ ∃ g > 0, ∀ᶠ n : ℕ in atTop,
+      (∀ x : ℝ, -(largeScale r (D.localData.index n) * T) ≤ x → x ≤ 1 / 2 →
+        h ≤ |x / largeScale r (D.localData.index n) + saddleScale r A z| →
+        ‖signedKernel (-1) r b A z 0 (D.localData.index n) x‖ ≤ commonScale r b A z (D.localData.index n) *
+          Real.exp ((((r : ℝ) * saddleScale r A z) - g) * largeScale r (D.localData.index n))) ∧
+      (∀ t : ℝ, T ≤ t → ‖signedKernel (-1) r b A z 0 (D.localData.index n)
+        (-(largeScale r (D.localData.index n) : ℂ) * (t : ℂ))‖ ≤
+        ‖signedKernel (-1) r b A z 0 (D.localData.index n)
+          (-(largeScale r (D.localData.index n) : ℂ) * (T : ℂ))‖ *
+          Real.exp (-((k : ℝ) + 1) * largeScale r (D.localData.index n) * (t - T))) := by
+  obtain ⟨T₀, hT₀, htail⟩ := uniform_lateral_real_tail_decay hr hA b z ((k : ℝ) + 1)
+  let T := max T₀ (saddleScale r A z + h + 1)
+  obtain ⟨C, hC, p, hp, hdecay⟩ := D.eventually_fullBank_envelope (by omega) hA hz b
+  obtain ⟨B, hB, hgrowth⟩ := D.saddleKernel_growth hr hA hz b
+  let d := min ((h/2)^2) (h/2)
+  have hd : 0 < d := lt_min (by positivity) (half_pos hh)
+  let g := p*d/2
+  have hg : 0 < g := by positivity
+  have hctr : Tendsto (fun n => |(D.localData.center n).re + saddleScale r A z|) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using
+      (((Complex.continuous_re.tendsto _).comp D.localData.center_tendsto).add_const (saddleScale r A z)).abs
+  have hRlim := (largeScale_tendsto (show 1 < r by omega)).comp D.localData.index_tendsto
+  have hsmall := ((smallParameter_tendsto (show 0 < r by omega)).comp D.localData.index_tendsto).const_mul B
+  refine ⟨T, hT₀.trans (le_max_left _ _), le_max_right _ _, g, hg, ?_⟩
+  filter_upwards [D.localData.index_tendsto.eventually htail, hdecay, hgrowth,
+    hctr.eventually_lt_const (half_pos hh), hRlim.eventually_ge_atTop (4*C/(p*d)),
+    hRlim.eventually_gt_atTop (0 : ℝ),
+    hsmall.eventually_lt_const (by simpa only [mul_zero] using (show 0 < p*d/4 by positivity))]
+    with n htail hdecay hK hctr hlarge hR hsmall
+  let R := largeScale r (D.localData.index n)
+  have hR0 : 0 < R := hR
+  change 4 * C / (p*d) ≤ R at hlarge
+  change B * smallParameter r (D.localData.index n) < p*d/4 at hsmall
+  refine ⟨fun x _ hx hdist => ?_, fun t ht => htail T (le_max_left _ _) t ht⟩
+  let a := D.realSaddlePoint n
+  have ha : a / R = (D.localData.center n).re := by
+    change R * (D.localData.center n).re / R = _
+    exact mul_div_cancel_left₀ _ hR0.ne'
+  have htri := abs_add_le (x/R - a/R) (a/R + saddleScale r A z)
+  rw [show x / R - a / R + (a / R + saddleScale r A z) =
+    x / R + saddleScale r A z by ring, ← sub_div, abs_div, abs_of_pos hR0, ha] at htri
+  have hhx : h/2 * R ≤ |x-a| := (le_div_iff₀ hR0).mp (by linarith)
+  have hdx : d*R ≤ min ((x-a)^2/R) |x-a| := by
+    apply le_min
+    · apply (le_div_iff₀ hR0).mpr
+      rw [← sq_abs (x-a)]
+      have h₁ := pow_le_pow_left₀ (by positivity : 0 ≤ h/2*R) hhx 2
+      have h₂ := mul_le_mul_of_nonneg_right (min_le_left ((h/2)^2) (h/2)) (sq_nonneg R)
+      change d * R^2 ≤ (h/2)^2 * R^2 at h₂
+      nlinarith only [h₁, h₂]
+    · exact (mul_le_mul_of_nonneg_right (min_le_right ((h/2)^2) (h/2)) hR0.le).trans hhx
+  have hscale := commonScale_pos hA hz b (D.localData.index n)
+  have hKpos := norm_pos_iff.mpr (D.saddleKernel_ne_zero hA b n)
+  have hconst : C ≤ (p*d/4)*R := by
+    have hh := (div_le_iff₀ (mul_pos hp hd)).mp hlarge
+    linarith
+  have herr := mul_le_mul_of_nonneg_right hsmall.le hR0.le
+  have hloss := mul_le_mul_of_nonneg_left hdx hp.le
+  have hb := hdecay x 0 hx (by simp [mesoscopicHeight]; positivity)
+  simp only [Complex.ofReal_zero, zero_mul, add_zero] at hb
+  refine hb.trans ?_
+  rw [← Real.exp_log hKpos, ← Real.exp_add, ← Real.exp_log hscale, ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  dsimp only [g]
+  have hKupper := (abs_le.mp hK).2
+  change Real.log ‖D.saddleKernel b n‖ -
+    Real.log (commonScale r b A z (D.localData.index n)) -
+      R*((r : ℝ)*saddleScale r A z) ≤ B*(R*smallParameter r (D.localData.index n)) at hKupper
+  change Real.log ‖D.saddleKernel b n‖ + (C - p * min ((x-a)^2/R) |x-a|) ≤
+    Real.log (commonScale r b A z (D.localData.index n)) +
+      ((r : ℝ)*saddleScale r A z - p*d/2)*R
+  nlinarith only [hKupper, hconst, herr, hloss]
+
+end ThisWork.LateralLocalData

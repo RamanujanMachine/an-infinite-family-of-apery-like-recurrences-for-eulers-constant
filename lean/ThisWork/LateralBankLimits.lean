@@ -18,23 +18,15 @@ theorem normalized_bankMoment_tendsto (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz :
     (b k : ℕ) (v : ℕ → ℝ) (hv : ∀ᶠ n : ℕ in atTop, |v n| ≤ D.bankHeight n) :
     Tendsto (fun n => D.realNormalizer b n * D.bankMoment b k n (v n)) atTop
       (𝓝 ((-(saddleScale r A z : ℂ)) ^ k)) := by
-  have ht := ((D.real_normalized_moment_tendsto hr hA hz b k).sub
-    (D.realFiniteSegment_vanish hr hA hz b k)).sub (D.modelConnector_vanish hr hA hz b k v hv)
+  have ht := (D.real_normalized_moment_tendsto hr hA hz b k).sub
+    (D.modelConnector_vanish hr hA hz b k v hv)
   simp only [sub_zero] at ht
-  obtain ⟨g, hg, C, hC, hb⟩ := D.real_moment_remainder hr hA hz b k
   apply ht.congr'
-  filter_upwards [hb, D.bankMoment_deformation hr hA hz b k, hv] with n hn hbank hvn
-  have hi := hn.1
-  have hi' := hi.mono_set (show Iic (-1 : ℝ) ⊆ Iic (1 / 2 : ℝ) from fun u hu => hu.trans (by norm_num))
-  have he := intervalIntegral.integral_Iic_sub_Iic hi' hi
-  have hzero : D.bankMoment b k n 0 = ∫ u in Iic (-1 : ℝ),
-      ((u : ℂ) / (largeScale r (D.localData.index n) : ℂ))^k * signedKernel (-1) r b A z 0 (D.localData.index n) u := by
-    simp only [bankMoment, bankIntegrand, Complex.ofReal_zero, zero_mul, add_zero]
-  rw [← hzero] at he
-  change lateralRealMoment r b A z (D.localData.index n) k - D.bankMoment b k n 0 =
-    ∫ u in (-1 : ℝ)..(1 / 2 : ℝ),
-      ((u : ℂ) / (largeScale r (D.localData.index n) : ℂ))^k * signedKernel (-1) r b A z 0 (D.localData.index n) u at he
-  linear_combination D.realNormalizer b n * he - D.realNormalizer b n * hbank (v n) hvn
+  filter_upwards [D.bankMoment_deformation hr hA hz b k, hv] with n hbank hvn
+  have hzero : lateralRealMoment r b A z (D.localData.index n) k = D.bankMoment b k n 0 := by
+    simp [lateralRealMoment, bankMoment, bankIntegrand]
+  rw [hzero]
+  linear_combination -D.realNormalizer b n * (hbank (v n) hvn)
 
 theorem normalized_realBankMoment_tendsto (hr : 3 ≤ r) (hA : ∀ i, 0 < A i) (hz : 0 < z)
     (b k : ℕ) :
